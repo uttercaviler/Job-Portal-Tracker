@@ -1,0 +1,13 @@
+import axios from 'axios'
+
+const api = axios.create({
+	baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000',
+})
+
+export const getApplicants = () => api.get('/applicants')
+export const getApplicantProgress = (id) => api.get(`/applicants/${id}/progress`)
+export const getInterviewers = () => api.get('/interviewers')
+export const getInterviewRounds = () => api.get('/interview-rounds')
+export const getBackendStatus = () => api.get('/')
+
+export default api

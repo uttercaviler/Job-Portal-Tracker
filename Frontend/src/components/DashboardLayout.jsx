@@ -1,0 +1,83 @@
+import { NavLink } from 'react-router-dom'
+import DashboardCard from './DashboardCard'
+
+const navLinks = [
+	{ to: '/', label: 'Overview' },
+	{ to: '/applicants', label: 'Applicants' },
+	{ to: '/interviewers', label: 'Interviewers' },
+	{ to: '/interview-rounds', label: 'Interview Rounds' },
+]
+
+function DashboardLayout({ applicantsCount, interviewersCount, roundsCount, lastSynced, error, children }) {
+	return (
+		<main className="dashboard-shell">
+			<section className="topbar" aria-label="Primary navigation">
+				<div className="brand-block">
+					<div className="brand-mark" aria-hidden="true">
+						<span />
+						<span />
+						<span />
+						<span />
+					</div>
+					<div>
+						<p className="brand-kicker">Job Portal Tracker</p>
+					</div>
+				</div>
+
+				<nav className="topnav">
+					{navLinks.map((link) => (
+						<NavLink
+							key={link.to}
+							to={link.to}
+							end={link.to === '/'}
+							className={({ isActive }) =>
+								isActive ? 'topnav-link active' : 'topnav-link'
+							}
+						>
+							{link.label}
+						</NavLink>
+					))}
+				</nav>
+			</section>
+
+			<section className="notice-bar" aria-label="Status announcement">
+				<p>
+					Use the navigation menu above or below links to review all the applicants,
+					interviewers, and interview rounds.
+				</p>
+			</section>
+
+			<section className="hero-panel">
+				<div className="hero-copy">
+					<h1>Job Portal Tracker</h1>
+					<p className="hero-description">
+						Submit applications, prequalify candidates, and manage interview rounds
+						with a clean workflow built for future expansion.
+					</p>
+					<button type="button" className="hero-button">
+						Results
+					</button>
+				</div>
+				<div className="hero-visual" aria-hidden="true">
+					<div className="hero-card hero-card-one" />
+					<div className="hero-card hero-card-two" />
+					<div className="hero-card hero-card-three" />
+				</div>
+			</section>
+
+			<section className="dashboard-metrics" aria-label="Dashboard summary">
+				<DashboardCard label="Applicants" value={applicantsCount} />
+				<DashboardCard label="Interviewers" value={interviewersCount} />
+				<DashboardCard label="Rounds" value={roundsCount} />
+			</section>
+
+			<p className="sync-note">Last synced: {lastSynced || 'just now'}</p>
+
+			{error ? <p className="dashboard-error">{error}</p> : null}
+
+			<section className="dashboard-panel">{children}</section>
+		</main>
+	)
+}
+
+export default DashboardLayout
