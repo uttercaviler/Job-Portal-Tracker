@@ -409,6 +409,11 @@
 .hero-button {
   padding: 16px 30px;
   font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .hero-visual {
@@ -604,6 +609,76 @@
 
 .dashboard-panel tbody tr:hover {
   background: rgba(32, 132, 72, 0.06);
+}
+
+.results-message {
+  margin: 0 0 16px;
+  font-weight: 600;
+}
+
+.results-message--success {
+  color: #208448;
+}
+
+.results-message--error {
+  color: #b42318;
+}
+
+.results-table .results-person {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.results-table .results-person strong {
+  font-size: 15px;
+  color: #111827;
+}
+
+.results-table .results-person span {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.results-feedback {
+  width: 100%;
+  min-width: 240px;
+  min-height: 84px;
+  resize: vertical;
+  box-sizing: border-box;
+  border: 1px solid rgba(31, 78, 121, 0.18);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  color: #111827;
+  background: #fff;
+}
+
+.results-feedback:focus {
+  outline: 2px solid rgba(32, 132, 72, 0.24);
+  outline-offset: 2px;
+}
+
+.results-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 180px;
+}
+
+.results-status-select {
+  width: 100%;
+  border: 1px solid rgba(31, 78, 121, 0.18);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  color: #111827;
+  background: #fff;
+}
+
+.results-save-button {
+  padding: 12px 18px;
+  width: 100%;
 }
 
 .dashboard-empty {

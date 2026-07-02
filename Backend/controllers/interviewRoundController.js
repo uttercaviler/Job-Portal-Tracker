@@ -2,6 +2,24 @@ const InterviewRound = require('../models/interviewRound');
 const Applicant = require('../models/applicant');
 const Interviewer = require('../models/interviewer');
 
+const FINAL_ROUND_NUMBER = 3;
+
+//get the status of the applicant based on the round status
+const getApplicantStatusFromRound = (round) => {
+	const normalizedStatus = String(round.status || '').toLowerCase();
+
+	if (normalizedStatus === 'rejected') {
+		return 'Rejected';
+	}
+
+	if (normalizedStatus === 'passed' || normalizedStatus === 'completed') {
+		return round.roundNumber >= FINAL_ROUND_NUMBER ? 'Completed' : 'To Be Scheduled';
+	}
+
+	return 'Inprogress';
+};
+
+//set the status of the applicant and interviewer when a round is scheduled
 const setScheduledParticipantStatuses = async (round) => {
 	await Promise.all([
 		Applicant.findByIdAndUpdate(round.applicant, { status: 'inprogress' }),
@@ -9,6 +27,23 @@ const setScheduledParticipantStatuses = async (round) => {
 	]);
 };
 
+//sync the status of the applicant and interviewer based on the round status
+const syncRoundParticipantStatuses = async (round) => {
+	const normalizedStatus = String(round.status || '').toLowerCase();
+
+	if (normalizedStatus === 'scheduled') {
+		await setScheduledParticipantStatuses(round);
+		return;
+	}
+
+	await Applicant.findByIdAndUpdate(round.applicant, {
+		status: getApplicantStatusFromRound(round),
+	});
+
+	await Interviewer.findByIdAndUpdate(round.interviewer, { status: 'available' });
+};
+
+//sync the status of the applicant and interviewer for all scheduled rounds
 const syncScheduledRounds = async (rounds) => {
 	const scheduledRounds = rounds.filter((round) => round.status === 'Scheduled');
 
@@ -31,9 +66,7 @@ exports.createInterviewRound = async (req, res) => {
 
 		const round = await InterviewRound.create(req.body);
 
-		if (round.status === 'Scheduled') {
-			await setScheduledParticipantStatuses(round);
-		}
+		await syncRoundParticipantStatuses(round);
 
 		res.status(201).json(round);
 	} catch (error) {
@@ -74,9 +107,7 @@ exports.updateInterviewRound = async (req, res) => {
 			});
 		}
 
-		if (round.status === 'Scheduled') {
-			await setScheduledParticipantStatuses(round);
-		}
+		await syncRoundParticipantStatuses(round);
 
 		res.status(200).json(round);
 	} catch (error) {

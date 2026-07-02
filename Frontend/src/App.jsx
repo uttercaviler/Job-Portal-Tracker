@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard'
 import ApplicantsPage from './pages/ApplicantsPage'
 import InterviewRoundsPage from './pages/InterviewRoundsPage'
 import InterviewersPage from './pages/InterviewersPage'
+import ResultsPage from './pages/ResultsPage'
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
         <Route path="/applicants" element={<ApplicantsPage />} />
         <Route path="/interviewers" element={<InterviewersPage />} />
         <Route path="/interview-rounds" element={<InterviewRoundsPage />} />
+        <Route path="/results" element={<ResultsPage />} />
       </Routes>
     </BrowserRouter>
   )

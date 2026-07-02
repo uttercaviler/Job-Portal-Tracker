@@ -37,6 +37,12 @@ const interviewRoundSchema = new mongoose.Schema({
         default: 'Scheduled'
     },
 
+    feedback: {
+        type: String,
+        trim: true,
+        default: ''
+    },
+
     scheduledAt: {
         type: Date
     }

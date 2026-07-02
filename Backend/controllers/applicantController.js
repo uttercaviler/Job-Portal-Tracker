@@ -127,8 +127,28 @@ if(rounds.length>0){
 currentRound=Math.max(...rounds.map(r=>r.roundNumber)
 );
 }
-res.status(200).json({applicant,currentRound,totalRounds:rounds.length,rounds}
-);
+
+const latestRound = rounds.length > 0 ? rounds[rounds.length - 1] : null;
+const latestCompletedRound = [...rounds].reverse().find((round) => {
+    const normalizedStatus = String(round.status || '').toLowerCase();
+    return normalizedStatus === 'passed' || normalizedStatus === 'completed';
+});
+
+const progressSummary = latestCompletedRound
+    ? `Round ${latestCompletedRound.roundNumber} completed on ${new Date(latestCompletedRound.updatedAt || latestCompletedRound.createdAt).toLocaleString()}`
+    : latestRound
+        ? `Round ${latestRound.roundNumber}${String(latestRound.status || '').toLowerCase() === 'scheduled' ? ' scheduled' : ''}`
+        : 'Not in interview';
+
+res.status(200).json({
+    applicant,
+    currentRound,
+    totalRounds: rounds.length,
+    rounds,
+    latestRound,
+    latestCompletedRound,
+    progressSummary,
+});
 }catch(error){
 res.status(500).json({message:error.message});
 }

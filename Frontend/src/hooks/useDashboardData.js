@@ -30,20 +30,25 @@ export function useDashboardData() {
 					try {
 						const progressResponse = await getApplicantProgress(applicant._id)
 						const currentRound = progressResponse.data.currentRound ?? 0
-						const activeRound = progressResponse.data.rounds?.find(
-							(round) => round.roundNumber === currentRound,
-						)
 
 						return {
 							...applicant,
 							currentRound,
-							currentRoundName: activeRound?.roundName || '',
+							currentRoundName: progressResponse.data.progressSummary || '',
+							latestRoundStatus: progressResponse.data.latestRound?.status || '',
+							latestRoundAt:
+								progressResponse.data.latestCompletedRound?.updatedAt ||
+								progressResponse.data.latestRound?.updatedAt ||
+								progressResponse.data.latestRound?.createdAt ||
+								'',
 						}
 					} catch {
 						return {
 							...applicant,
 							currentRound: 0,
 							currentRoundName: '',
+							latestRoundStatus: '',
+							latestRoundAt: '',
 						}
 					}
 				}),

@@ -1,8 +1,9 @@
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import DashboardCard from './DashboardCard'
 
 const navLinks = [
-	{ to: '/', label: 'Overview' },
+	{ to: '/', label: 'Home' },
+	{ to: '/results', label: 'Results' },
 	{ to: '/applicants', label: 'Applicants' },
 	{ to: '/interviewers', label: 'Interviewers' },
 	{ to: '/interview-rounds', label: 'Interview Rounds' },
@@ -54,9 +55,9 @@ function DashboardLayout({ applicantsCount, interviewersCount, roundsCount, last
 						Submit applications, prequalify candidates, and manage interview rounds
 						with a clean workflow built for future expansion.
 					</p>
-					<button type="button" className="hero-button">
+					<Link to="/results" className="hero-button">
 						Results
-					</button>
+					</Link>
 				</div>
 				<div className="hero-visual" aria-hidden="true">
 					<div className="hero-card hero-card-one" />
