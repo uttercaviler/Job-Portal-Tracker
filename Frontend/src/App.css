@@ -719,6 +719,10 @@
 }
 
 .table-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 132px;
   border: 1px solid rgba(31, 78, 121, 0.18);
   background: #fff;
   color: #1f4e79;
@@ -727,6 +731,8 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
 }
 
 .table-action-button:hover {

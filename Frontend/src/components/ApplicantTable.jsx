@@ -62,7 +62,7 @@ const getEffectiveApplicantStatus = (applicant) => {
 	return normalizedStatus || 'new'
 }
 
-function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId }) {
+function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId, onCreateRound }) {
 	return (
 		<section>
 			<h2>Applicants</h2>
@@ -99,7 +99,19 @@ function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId }) 
 								) : null}
 							</td>
 							<td>
+								{['new', 'to be scheduled', 'tobescheduled'].includes(
+									String(getEffectiveApplicantStatus(applicant)).toLowerCase(),
+								) ? (
+									<button
+										type="button"
+										className="table-action-button"
+										onClick={() => onCreateRound(applicant)}
+									>
+										Create Round
+									</button>
+								) : null}
 								<button
+									style={{ marginTop: '8px' }}
 									type="button"
 									className="table-action-button table-action-button--danger"
 									onClick={() => onDeleteApplicant(applicant)}

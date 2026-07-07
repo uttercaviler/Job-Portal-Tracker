@@ -53,15 +53,17 @@ const syncScheduledRounds = async (rounds) => {
 // Create a new interview round
 exports.createInterviewRound = async (req, res) => {
 	try {
-		const conflict = await InterviewRound.findOne({
-			interviewer: req.body.interviewer,
-			scheduledAt: req.body.scheduledAt,
-		});
-
-		if (conflict) {
-			return res.status(400).json({
-				message: 'Interviewer already scheduled for another round at this time',
+		if (req.body.scheduledAt) {
+			const conflict = await InterviewRound.findOne({
+				interviewer: req.body.interviewer,
+				scheduledAt: req.body.scheduledAt,
 			});
+
+			if (conflict) {
+				return res.status(400).json({
+					message: 'Interviewer already scheduled for another round at this time',
+				});
+			}
 		}
 
 		const round = await InterviewRound.create(req.body);

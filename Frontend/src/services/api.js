@@ -11,6 +11,7 @@ export const getApplicantProgress = (id) => api.get(`/applicants/${id}/progress`
 export const getInterviewers = () => api.get('/interviewers')
 export const createInterviewer = (payload) => api.post('/interviewers', payload)
 export const getInterviewRounds = () => api.get('/interview-rounds')
+export const createInterviewRound = (payload) => api.post('/interview-rounds', payload)
 export const updateInterviewRound = (id, payload) => api.put(`/interview-rounds/${id}`, payload)
 export const getBackendStatus = () => api.get('/')
 

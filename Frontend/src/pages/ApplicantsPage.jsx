@@ -1,16 +1,31 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import ApplicantTable from '../components/ApplicantTable'
 import DashboardLayout from '../components/DashboardLayout'
 import { useDashboardData } from '../hooks/useDashboardData'
-import { createApplicant, deleteApplicant } from '../services/api'
+import { createApplicant, createInterviewRound, deleteApplicant } from '../services/api'
+
+const formatDateTimeLocal = (value = new Date()) => {
+	const date = value instanceof Date ? value : new Date(value)
+	const pad = (number) => String(number).padStart(2, '0')
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
 
 function ApplicantsPage() {
 	const { applicants, interviewers, rounds, error, lastSynced, refresh } = useDashboardData()
+	const availableInterviewers = useMemo(
+		() => interviewers.filter((interviewer) => String(interviewer.status || '').toLowerCase() === 'available'),
+		[interviewers],
+	)
 	const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+	const [isRoundDialogOpen, setIsRoundDialogOpen] = useState(false)
 	const [isSubmitting, setIsSubmitting] = useState(false)
+	const [isSubmittingRound, setIsSubmittingRound] = useState(false)
 	const [deletingApplicantId, setDeletingApplicantId] = useState('')
 	const [formError, setFormError] = useState('')
 	const [formMessage, setFormMessage] = useState('')
+	const [roundFormError, setRoundFormError] = useState('')
+	const [roundFormMessage, setRoundFormMessage] = useState('')
+	const [selectedApplicant, setSelectedApplicant] = useState(null)
 	const [formValues, setFormValues] = useState(() => ({
 		id: `APP-${Date.now()}`,
 		name: '',
@@ -20,11 +35,32 @@ function ApplicantsPage() {
 		source: 'Website',
 		experience: '',
 	}))
+	const [roundFormValues, setRoundFormValues] = useState(() => ({
+		interviewer: '',
+		roundNumber: 1,
+		roundName: 'Round 1',
+		scheduledAt: formatDateTimeLocal(),
+	}))
 
 	const openCreateDialog = () => {
 		setFormError('')
 		setFormMessage('')
 		setIsCreateDialogOpen(true)
+	}
+
+	const openCreateRoundDialog = (applicant) => {
+		const nextRoundNumber = (applicant.currentRound || 0) + 1
+
+		setSelectedApplicant(applicant)
+		setRoundFormError('')
+		setRoundFormMessage('')
+		setRoundFormValues({
+			interviewer: availableInterviewers[0]?._id || '',
+			roundNumber: nextRoundNumber,
+			roundName: `Round ${nextRoundNumber}`,
+			scheduledAt: formatDateTimeLocal(),
+		})
+		setIsRoundDialogOpen(true)
 	}
 
 	const closeCreateDialog = () => {
@@ -35,8 +71,24 @@ function ApplicantsPage() {
 		setFormMessage('')
 	}
 
+	const closeCreateRoundDialog = () => {
+		if (isSubmittingRound) return
+
+		setIsRoundDialogOpen(false)
+		setSelectedApplicant(null)
+		setRoundFormError('')
+		setRoundFormMessage('')
+	}
+
 	const handleFieldChange = (field) => (event) => {
 		setFormValues((currentValues) => ({
+			...currentValues,
+			[field]: event.target.value,
+		}))
+	}
+
+	const handleRoundFieldChange = (field) => (event) => {
+		setRoundFormValues((currentValues) => ({
 			...currentValues,
 			[field]: event.target.value,
 		}))
@@ -52,6 +104,35 @@ function ApplicantsPage() {
 			source: 'Website',
 			experience: '',
 		})
+	}
+
+	const handleCreateRound = async (event) => {
+		event.preventDefault()
+		if (!selectedApplicant) return
+
+		setRoundFormError('')
+		setRoundFormMessage('')
+		setIsSubmittingRound(true)
+
+		try {
+			await createInterviewRound({
+				applicant: selectedApplicant._id,
+				interviewer: roundFormValues.interviewer,
+				roundNumber: Number(roundFormValues.roundNumber),
+				roundName: roundFormValues.roundName,
+				status: 'Scheduled',
+				feedback: '',
+				scheduledAt: new Date(roundFormValues.scheduledAt).toISOString(),
+			})
+			setRoundFormMessage('Interview round created successfully.')
+			setIsRoundDialogOpen(false)
+			setSelectedApplicant(null)
+			await refresh()
+		} catch (requestError) {
+			setRoundFormError(requestError?.response?.data?.message || requestError.message || 'Unable to create interview round.')
+		} finally {
+			setIsSubmittingRound(false)
+		}
 	}
 
 	const handleCreateApplicant = async (event) => {
@@ -122,6 +203,7 @@ function ApplicantsPage() {
 				applicants={applicants}
 				onDeleteApplicant={handleDeleteApplicant}
 				deletingApplicantId={deletingApplicantId}
+				onCreateRound={openCreateRoundDialog}
 			/>
 
 			{isCreateDialogOpen ? (
@@ -179,6 +261,82 @@ function ApplicantsPage() {
 								</button>
 								<button type="submit" className="hero-button" disabled={isSubmitting}>
 									{isSubmitting ? 'Creating...' : 'Save Applicant'}
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			) : null}
+
+			{isRoundDialogOpen && selectedApplicant ? (
+				<div className="modal-backdrop" role="presentation" onClick={closeCreateRoundDialog}>
+					<div
+						className="modal-card"
+						role="dialog"
+						aria-modal="true"
+						aria-labelledby="create-round-title"
+						onClick={(event) => event.stopPropagation()}
+					>
+						<div className="modal-header">
+							<div>
+								<p className="modal-kicker">Applicants</p>
+								<h3 id="create-round-title">Create Interview Round</h3>
+							</div>
+							<button type="button" className="modal-close-button" onClick={closeCreateRoundDialog}>
+								Close
+							</button>
+						</div>
+
+						{roundFormMessage ? <p className="results-message results-message--success">{roundFormMessage}</p> : null}
+						{roundFormError ? <p className="results-message results-message--error">{roundFormError}</p> : null}
+						{availableInterviewers.length === 0 ? (
+							<p className="results-message results-message--error">
+								No available interviewers right now. Please wait until one becomes available.
+							</p>
+						) : null}
+
+						<form className="applicant-form" onSubmit={handleCreateRound}>
+							<label>
+								<span>Applicant Name</span>
+								<input type="text" value={selectedApplicant.name || ''} readOnly />
+							</label>
+							<label>
+								<span>Role</span>
+								<input type="text" value={selectedApplicant.role || ''} readOnly />
+							</label>
+							<label>
+								<span>Round Number</span>
+								<input type="number" value={roundFormValues.roundNumber} readOnly />
+							</label>
+							<label>
+								<span>Round Name</span>
+								<input type="text" value={roundFormValues.roundName} onChange={handleRoundFieldChange('roundName')} required />
+							</label>
+							<label>
+								<span>Interviewer</span>
+								<select className="results-status-select" value={roundFormValues.interviewer} onChange={handleRoundFieldChange('interviewer')} required>
+									{availableInterviewers.length === 0 ? (
+										<option value="">No available interviewers</option>
+									) : (
+										availableInterviewers.map((interviewer) => (
+											<option key={interviewer._id} value={interviewer._id}>
+												{interviewer.name} - {interviewer.role}
+											</option>
+										))
+									)}
+								</select>
+							</label>
+							<label>
+								<span>Scheduled At</span>
+								<input type="datetime-local" value={roundFormValues.scheduledAt} onChange={handleRoundFieldChange('scheduledAt')} required />
+							</label>
+
+							<div className="applicant-form-actions">
+								<button type="button" className="table-action-button" onClick={closeCreateRoundDialog} disabled={isSubmittingRound}>
+									Cancel
+								</button>
+								<button type="submit" className="hero-button" disabled={isSubmittingRound || availableInterviewers.length === 0}>
+									{isSubmittingRound ? 'Creating...' : 'Save Round'}
 								</button>
 							</div>
 						</form>
