@@ -1,9 +1,101 @@
+import { useState } from 'react'
 import ApplicantTable from '../components/ApplicantTable'
 import DashboardLayout from '../components/DashboardLayout'
 import { useDashboardData } from '../hooks/useDashboardData'
+import { createApplicant, deleteApplicant } from '../services/api'
 
 function ApplicantsPage() {
-	const { applicants, interviewers, rounds, error, lastSynced } = useDashboardData()
+	const { applicants, interviewers, rounds, error, lastSynced, refresh } = useDashboardData()
+	const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+	const [isSubmitting, setIsSubmitting] = useState(false)
+	const [deletingApplicantId, setDeletingApplicantId] = useState('')
+	const [formError, setFormError] = useState('')
+	const [formMessage, setFormMessage] = useState('')
+	const [formValues, setFormValues] = useState(() => ({
+		id: `APP-${Date.now()}`,
+		name: '',
+		email: '',
+		linkedin: '',
+		role: '',
+		source: 'Website',
+		experience: '',
+	}))
+
+	const openCreateDialog = () => {
+		setFormError('')
+		setFormMessage('')
+		setIsCreateDialogOpen(true)
+	}
+
+	const closeCreateDialog = () => {
+		if (isSubmitting) return
+
+		setIsCreateDialogOpen(false)
+		setFormError('')
+		setFormMessage('')
+	}
+
+	const handleFieldChange = (field) => (event) => {
+		setFormValues((currentValues) => ({
+			...currentValues,
+			[field]: event.target.value,
+		}))
+	}
+
+	const resetForm = () => {
+		setFormValues({
+			id: `APP-${Date.now()}`,
+			name: '',
+			email: '',
+			linkedin: '',
+			role: '',
+			source: 'Website',
+			experience: '',
+		})
+	}
+
+	const handleCreateApplicant = async (event) => {
+		event.preventDefault()
+		setFormError('')
+		setFormMessage('')
+		setIsSubmitting(true)
+
+		try {
+			await createApplicant({
+				...formValues,
+				experience: String(formValues.experience).trim(),
+			})
+			resetForm()
+			setIsCreateDialogOpen(false)
+			setFormMessage('Applicant created successfully.')
+			await refresh()
+		} catch (requestError) {
+			setFormError(requestError?.response?.data?.message || requestError.message || 'Unable to create applicant.')
+		} finally {
+			setIsSubmitting(false)
+		}
+	}
+
+	const handleDeleteApplicant = async (applicant) => {
+		const applicantName = applicant.name || applicant.fullName || 'this applicant'
+		const confirmed = window.confirm(`Delete ${applicantName}? This cannot be undone.`)
+
+		if (!confirmed) return
+
+		setDeletingApplicantId(applicant._id)
+		setFormError('')
+		setFormMessage('')
+
+		try {
+			await deleteApplicant(applicant._id)
+			setFormMessage('Applicant deleted successfully.')
+			await refresh()
+		} catch (requestError) {
+			setFormError(requestError?.response?.data?.message || requestError.message || 'Unable to delete applicant.')
+		} finally {
+			setDeletingApplicantId('')
+		}
+	}
 
 	return (
 		<DashboardLayout
@@ -13,7 +105,86 @@ function ApplicantsPage() {
 			lastSynced={lastSynced}
 			error={error}
 		>
-			<ApplicantTable applicants={applicants} />
+			<section className="applicants-toolbar">
+				<div>
+					<h2>Applicants</h2>
+					<p>Create new applicants or remove existing ones from this view.</p>
+				</div>
+				<button type="button" className="hero-button applicants-create-button" onClick={openCreateDialog}>
+					Create Applicant
+				</button>
+			</section>
+
+			{formMessage ? <p className="results-message results-message--success">{formMessage}</p> : null}
+			{formError ? <p className="results-message results-message--error">{formError}</p> : null}
+
+			<ApplicantTable
+				applicants={applicants}
+				onDeleteApplicant={handleDeleteApplicant}
+				deletingApplicantId={deletingApplicantId}
+			/>
+
+			{isCreateDialogOpen ? (
+				<div className="modal-backdrop" role="presentation" onClick={closeCreateDialog}>
+					<div
+						className="modal-card"
+						role="dialog"
+						aria-modal="true"
+						aria-labelledby="create-applicant-title"
+						onClick={(event) => event.stopPropagation()}
+					>
+						<div className="modal-header">
+							<div>
+								<p className="modal-kicker">Applicants</p>
+								<h3 id="create-applicant-title">Create Applicant</h3>
+							</div>
+							<button type="button" className="modal-close-button" onClick={closeCreateDialog}>
+								Close
+							</button>
+						</div>
+
+						<form className="applicant-form" onSubmit={handleCreateApplicant}>
+							<label>
+								<span>Applicant ID</span>
+								<input type="text" value={formValues.id} onChange={handleFieldChange('id')} required />
+							</label>
+							<label>
+								<span>Name</span>
+								<input type="text" value={formValues.name} onChange={handleFieldChange('name')} required />
+							</label>
+							<label>
+								<span>Email</span>
+								<input type="email" value={formValues.email} onChange={handleFieldChange('email')} required />
+							</label>
+							<label>
+								<span>LinkedIn</span>
+								<input type="url" value={formValues.linkedin} onChange={handleFieldChange('linkedin')} placeholder="https://www.linkedin.com/in/..." />
+							</label>
+							<label>
+								<span>Role</span>
+								<input type="text" value={formValues.role} onChange={handleFieldChange('role')} required />
+							</label>
+							<label>
+								<span>Source</span>
+								<input type="text" value={formValues.source} onChange={handleFieldChange('source')} required />
+							</label>
+							<label>
+								<span>Experience</span>
+								<input type="text" value={formValues.experience} onChange={handleFieldChange('experience')} placeholder="e.g. 3 years" required />
+							</label>
+
+							<div className="applicant-form-actions">
+								<button type="button" className="table-action-button" onClick={closeCreateDialog} disabled={isSubmitting}>
+									Cancel
+								</button>
+								<button type="submit" className="hero-button" disabled={isSubmitting}>
+									{isSubmitting ? 'Creating...' : 'Save Applicant'}
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			) : null}
 		</DashboardLayout>
 	)
 }

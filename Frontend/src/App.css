@@ -681,6 +681,197 @@
   width: 100%;
 }
 
+.results-message {
+  margin: 0 0 16px;
+  font-weight: 600;
+}
+
+.results-message--success {
+  color: #208448;
+}
+
+.results-message--error {
+  color: #b42318;
+}
+
+.applicants-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.applicants-toolbar h2 {
+  margin: 0 0 6px;
+  font-family: var(--heading);
+  font-size: clamp(28px, 3vw, 38px);
+  color: #111827;
+}
+
+.applicants-toolbar p {
+  margin: 0;
+  color: #374151;
+}
+
+.applicants-create-button {
+  white-space: nowrap;
+}
+
+.table-action-button {
+  border: 1px solid rgba(31, 78, 121, 0.18);
+  background: #fff;
+  color: #1f4e79;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.table-action-button:hover {
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+}
+
+.table-action-button--danger {
+  color: #b42318;
+  border-color: rgba(180, 35, 24, 0.2);
+}
+
+.table-action-button:disabled,
+.hero-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+  box-shadow: none;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 20;
+}
+
+.modal-card {
+  width: min(860px, 100%);
+  background: #fff;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.28);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.modal-kicker {
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  color: #1f4e79;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-family: var(--heading);
+  font-size: 28px;
+  color: #111827;
+}
+
+.modal-close-button {
+  border: 0;
+  background: transparent;
+  color: #1f4e79;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.applicant-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.applicant-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.applicant-form span {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #1f4e79;
+}
+
+.applicant-form input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(31, 78, 121, 0.18);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  color: #111827;
+  background: #fff;
+}
+
+.applicant-form input:focus {
+  outline: 2px solid rgba(32, 132, 72, 0.24);
+  outline-offset: 2px;
+}
+
+.applicant-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.dashboard-panel th:last-child,
+.dashboard-panel td:last-child {
+  width: 120px;
+}
+
+@media (max-width: 1024px) {
+  .applicants-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .applicant-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .modal-card {
+    padding: 18px;
+  }
+
+  .applicant-form-actions {
+    flex-direction: column;
+  }
+
+  .applicant-form-actions .hero-button,
+  .applicant-form-actions .table-action-button {
+    width: 100%;
+  }
+}
+
 .dashboard-empty {
   padding: 24px;
   color: #374151;

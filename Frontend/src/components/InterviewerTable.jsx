@@ -19,20 +19,18 @@ function InterviewerTable({ interviewers }) {
 			<table>
 				<thead>
 					<tr>
-                        <th>ID</th>
 						<th>Name</th>
 						<th>Email</th>
-						<th>Department</th>
+						<th>Role</th>
 						<th>Status</th>
 					</tr>
 				</thead>
 				<tbody>
 					{interviewers.map((interviewer) => (
 						<tr key={interviewer._id}>
-                            <td>{interviewer._id}</td>
 							<td>{interviewer.name || 'N/A'}</td>
 							<td>{interviewer.email || 'N/A'}</td>
-							<td>{interviewer.department || 'N/A'}</td>
+							<td>{interviewer.role || 'N/A'}</td>
 							<td>
 								<span className={getBadgeClass(interviewer.status)}>{formatStatus(interviewer.status)}</span>
 							</td>

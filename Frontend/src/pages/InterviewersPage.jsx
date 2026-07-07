@@ -1,9 +1,70 @@
+import { useState } from 'react'
 import DashboardLayout from '../components/DashboardLayout'
 import InterviewerTable from '../components/InterviewerTable'
 import { useDashboardData } from '../hooks/useDashboardData'
+import { createInterviewer } from '../services/api'
 
 function InterviewersPage() {
-	const { applicants, interviewers, rounds, error, lastSynced } = useDashboardData()
+	const { applicants, interviewers, rounds, error, lastSynced, refresh } = useDashboardData()
+	const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+	const [isSubmitting, setIsSubmitting] = useState(false)
+	const [formError, setFormError] = useState('')
+	const [formMessage, setFormMessage] = useState('')
+	const [formValues, setFormValues] = useState({
+		name: '',
+		email: '',
+		role: '',
+		status: 'Available',
+	})
+
+	const openCreateDialog = () => {
+		setFormError('')
+		setFormMessage('')
+		setIsCreateDialogOpen(true)
+	}
+
+	const closeCreateDialog = () => {
+		if (isSubmitting) return
+
+		setIsCreateDialogOpen(false)
+		setFormError('')
+		setFormMessage('')
+	}
+
+	const handleFieldChange = (field) => (event) => {
+		setFormValues((currentValues) => ({
+			...currentValues,
+			[field]: event.target.value,
+		}))
+	}
+
+	const resetForm = () => {
+		setFormValues({
+			name: '',
+			email: '',
+			role: '',
+			status: 'Available',
+		})
+	}
+
+	const handleCreateInterviewer = async (event) => {
+		event.preventDefault()
+		setFormError('')
+		setFormMessage('')
+		setIsSubmitting(true)
+
+		try {
+			await createInterviewer(formValues)
+			resetForm()
+			setIsCreateDialogOpen(false)
+			setFormMessage('Interviewer created successfully.')
+			await refresh()
+		} catch (requestError) {
+			setFormError(requestError?.response?.data?.message || requestError.message || 'Unable to create interviewer.')
+		} finally {
+			setIsSubmitting(false)
+		}
+	}
 
 	return (
 		<DashboardLayout
@@ -13,7 +74,73 @@ function InterviewersPage() {
 			lastSynced={lastSynced}
 			error={error}
 		>
+			<section className="applicants-toolbar">
+				<div>
+					<h2>Interviewers</h2>
+					<p>Create new interviewers from this view.</p>
+				</div>
+				<button type="button" className="hero-button applicants-create-button" onClick={openCreateDialog}>
+					Create Interviewer
+				</button>
+			</section>
+
+			{formMessage ? <p className="results-message results-message--success">{formMessage}</p> : null}
+			{formError ? <p className="results-message results-message--error">{formError}</p> : null}
+
 			<InterviewerTable interviewers={interviewers} />
+
+			{isCreateDialogOpen ? (
+				<div className="modal-backdrop" role="presentation" onClick={closeCreateDialog}>
+					<div
+						className="modal-card"
+						role="dialog"
+						aria-modal="true"
+						aria-labelledby="create-interviewer-title"
+						onClick={(event) => event.stopPropagation()}
+					>
+						<div className="modal-header">
+							<div>
+								<p className="modal-kicker">Interviewers</p>
+								<h3 id="create-interviewer-title">Create Interviewer</h3>
+							</div>
+							<button type="button" className="modal-close-button" onClick={closeCreateDialog}>
+								Close
+							</button>
+						</div>
+
+						<form className="applicant-form" onSubmit={handleCreateInterviewer}>
+							<label>
+								<span>Name</span>
+								<input type="text" value={formValues.name} onChange={handleFieldChange('name')} required />
+							</label>
+							<label>
+								<span>Email</span>
+								<input type="email" value={formValues.email} onChange={handleFieldChange('email')} required />
+							</label>
+							<label>
+								<span>Role</span>
+								<input type="text" value={formValues.role} onChange={handleFieldChange('role')} required />
+							</label>
+							<label>
+								<span>Status</span>
+								<select className="results-status-select" value={formValues.status} onChange={handleFieldChange('status')}>
+									<option value="Available">Available</option>
+									<option value="Assigned">Assigned</option>
+								</select>
+							</label>
+
+							<div className="applicant-form-actions">
+								<button type="button" className="table-action-button" onClick={closeCreateDialog} disabled={isSubmitting}>
+									Cancel
+								</button>
+								<button type="submit" className="hero-button" disabled={isSubmitting}>
+									{isSubmitting ? 'Creating...' : 'Save Interviewer'}
+								</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			) : null}
 		</DashboardLayout>
 	)
 }

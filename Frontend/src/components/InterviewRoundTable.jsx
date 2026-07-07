@@ -47,10 +47,8 @@ function InterviewRoundTable({ rounds }) {
 			<table>
 				<thead>
 					<tr>
-						<th>Applicant</th>
-						<th>Applicant Status</th>
-						<th>Interviewer</th>
-						<th>Interviewer Status</th>
+						<th>Applicant</th>						
+						<th>Interviewer</th>						
 						<th>Round</th>
 						<th>Status</th>
 					</tr>
@@ -59,17 +57,7 @@ function InterviewRoundTable({ rounds }) {
 					{rounds.map((round) => (
 						<tr key={round._id}>
 							<td>{round.applicant?.name || round.applicant?.fullName || 'N/A'}</td>
-							<td>
-								<span className={getApplicantBadgeClass(round.applicant?.status)}>
-									{formatApplicantStatus(round.applicant?.status)}
-								</span>
-							</td>
 							<td>{round.interviewer?.name || 'N/A'}</td>
-							<td>
-								<span className="status-badge status-badge--info">
-									{String(round.interviewer?.status || 'available').replace(/^./, (char) => char.toUpperCase())}
-								</span>
-							</td>
 							<td>{round.roundNumber ?? 'N/A'}</td>
 							<td>
 								<span className={getRoundStatusClass(round.status)}>{formatRoundStatus(round.status)}</span>

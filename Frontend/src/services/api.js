@@ -5,8 +5,11 @@ const api = axios.create({
 })
 
 export const getApplicants = () => api.get('/applicants')
+export const createApplicant = (payload) => api.post('/applicants', payload)
+export const deleteApplicant = (id) => api.delete(`/applicants/${id}`)
 export const getApplicantProgress = (id) => api.get(`/applicants/${id}/progress`)
 export const getInterviewers = () => api.get('/interviewers')
+export const createInterviewer = (payload) => api.post('/interviewers', payload)
 export const getInterviewRounds = () => api.get('/interview-rounds')
 export const updateInterviewRound = (id, payload) => api.put(`/interview-rounds/${id}`, payload)
 export const getBackendStatus = () => api.get('/')

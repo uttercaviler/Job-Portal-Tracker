@@ -34,8 +34,7 @@ const formatRoundStatus = (status) => {
 }
 
 const getStageLabel = (round) => {
-	const roundLabel = round?.roundNumber ? `Round ${round.roundNumber}` : 'Round'
-	return round?.roundName ? `${roundLabel} · ${round.roundName}` : roundLabel
+	return round?.roundNumber ? `Round ${round.roundNumber}` : 'Round'
 }
 
 const getLatestRoundByApplicant = (rounds) => {

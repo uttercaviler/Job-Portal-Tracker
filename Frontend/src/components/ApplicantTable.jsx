@@ -62,26 +62,25 @@ const getEffectiveApplicantStatus = (applicant) => {
 	return normalizedStatus || 'new'
 }
 
-function ApplicantTable({ applicants }) {
+function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId }) {
 	return (
 		<section>
 			<h2>Applicants</h2>
 			<table>
 				<thead>
 					<tr>
-                        <th>ID</th>
 						<th>Name</th>
 						<th>Email</th>
 						<th>Phone</th>
 						<th>Role</th>
                         <th>Status</th>
 						<th>Current Round</th>
+						<th>Actions</th>
 					</tr>
 				</thead>
 				<tbody>
 					{applicants.map((applicant) => (
 						<tr key={applicant._id}>
-                            <td>{applicant._id}</td>
 							<td>{applicant.name || applicant.fullName || 'N/A'}</td>
 							<td>{applicant.email || 'N/A'}</td>
 							<td>{applicant.phone || applicant.mobile || 'N/A'}</td>
@@ -98,6 +97,16 @@ function ApplicantTable({ applicants }) {
 								{applicant.latestRoundAt ? (
 									<div className="applicant-round-meta">{formatDateTime(applicant.latestRoundAt)}</div>
 								) : null}
+							</td>
+							<td>
+								<button
+									type="button"
+									className="table-action-button table-action-button--danger"
+									onClick={() => onDeleteApplicant(applicant)}
+									disabled={deletingApplicantId === applicant._id}
+								>
+									{deletingApplicantId === applicant._id ? 'Deleting...' : 'Delete'}
+								</button>
 							</td>
 						</tr>
 					))}
