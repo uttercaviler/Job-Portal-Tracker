@@ -14,25 +14,20 @@ exports.createApplicant = async (req, res) => {
             message: 'Error creating applicant',
             error: error.message
         });
-
     }
 };
 
 // Get All Applicants
 exports.getApplicants = async (req, res) => {
     try {
-
         const applicants = await Applicant.find();
-
         res.status(200).json(applicants);
-
     } catch (error) {
 
         res.status(500).json({
             message: 'Error fetching applicants',
             error: error.message
         });
-
     }
 };
 

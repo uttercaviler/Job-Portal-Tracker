@@ -10,12 +10,20 @@ const formatDateTimeLocal = (value = new Date()) => {
 	return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
+const getApplicantSortTime = (applicant) => {
+	const sortDate = applicant.latestRoundAt || applicant.dateOfApplication || applicant.createdAt
+	const parsedDate = new Date(sortDate)
+
+	return Number.isNaN(parsedDate.getTime()) ? Number.MAX_SAFE_INTEGER : parsedDate.getTime()
+}
+
 function ApplicantsPage() {
 	const { applicants, interviewers, rounds, interviewTypes, error, lastSynced, refresh } = useDashboardData()
 	const availableInterviewers = useMemo(
 		() => interviewers.filter((interviewer) => String(interviewer.status || '').toLowerCase() === 'available'),
 		[interviewers],
 	)
+	const [applicantSortMode, setApplicantSortMode] = useState('oldest-activity')
 	const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
 	const [isRoundDialogOpen, setIsRoundDialogOpen] = useState(false)
 	const [isSubmitting, setIsSubmitting] = useState(false)
@@ -41,6 +49,23 @@ function ApplicantsPage() {
 		roundName: 'Round 1',
 		scheduledAt: formatDateTimeLocal(),
 	}))
+	const sortedApplicants = useMemo(() => {
+		const applicantsCopy = [...applicants]
+
+		if (applicantSortMode === 'newest-activity') {
+			return applicantsCopy.sort((left, right) => getApplicantSortTime(right) - getApplicantSortTime(left))
+		}
+
+		if (applicantSortMode === 'newest-created') {
+			return applicantsCopy.sort((left, right) => {
+				const leftCreatedAt = getApplicantSortTime({ dateOfApplication: left.dateOfApplication, createdAt: left.createdAt })
+				const rightCreatedAt = getApplicantSortTime({ dateOfApplication: right.dateOfApplication, createdAt: right.createdAt })
+				return rightCreatedAt - leftCreatedAt
+			})
+		}
+
+		return applicantsCopy.sort((left, right) => getApplicantSortTime(left) - getApplicantSortTime(right))
+	}, [applicants, applicantSortMode])
 
 	const openCreateDialog = () => {
 		setFormError('')
@@ -205,8 +230,19 @@ function ApplicantsPage() {
 			{formMessage ? <p className="results-message results-message--success">{formMessage}</p> : null}
 			{formError ? <p className="results-message results-message--error">{formError}</p> : null}
 
+			<div className="applicants-filter-bar">
+				<label>
+					<span>Sort applicants</span>
+					<select value={applicantSortMode} onChange={(event) => setApplicantSortMode(event.target.value)}>
+						<option value="oldest-activity">Waiting longest</option>
+						<option value="newest-activity">Recently updated</option>
+						<option value="newest-created">Newest applicants</option>
+					</select>
+				</label>
+			</div>
+
 			<ApplicantTable
-				applicants={applicants}
+				applicants={sortedApplicants}
 				onDeleteApplicant={handleDeleteApplicant}
 				deletingApplicantId={deletingApplicantId}
 				onCreateRound={openCreateRoundDialog}

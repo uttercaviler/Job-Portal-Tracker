@@ -718,6 +718,42 @@
   white-space: nowrap;
 }
 
+.applicants-filter-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 16px;
+}
+
+.applicants-filter-bar label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #111827;
+  font-weight: 600;
+}
+
+.applicants-filter-bar span {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #1f4e79;
+}
+
+.applicants-filter-bar select {
+  min-width: 190px;
+  border: 1px solid rgba(31, 78, 121, 0.18);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  color: #111827;
+  background: #fff;
+}
+
+.applicants-filter-bar select:focus {
+  outline: 2px solid rgba(32, 132, 72, 0.24);
+  outline-offset: 2px;
+}
+
 .table-action-button {
   display: inline-flex;
   align-items: center;
