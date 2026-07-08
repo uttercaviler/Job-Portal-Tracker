@@ -11,7 +11,7 @@ const formatDateTimeLocal = (value = new Date()) => {
 }
 
 function ApplicantsPage() {
-	const { applicants, interviewers, rounds, error, lastSynced, refresh } = useDashboardData()
+	const { applicants, interviewers, rounds, interviewTypes, error, lastSynced, refresh } = useDashboardData()
 	const availableInterviewers = useMemo(
 		() => interviewers.filter((interviewer) => String(interviewer.status || '').toLowerCase() === 'available'),
 		[interviewers],
@@ -57,7 +57,7 @@ function ApplicantsPage() {
 		setRoundFormValues({
 			interviewer: availableInterviewers[0]?._id || '',
 			roundNumber: nextRoundNumber,
-			roundName: `Round ${nextRoundNumber}`,
+			roundName: interviewTypes[0]?.name || '',
 			scheduledAt: formatDateTimeLocal(),
 		})
 		setIsRoundDialogOpen(true)
@@ -309,6 +309,11 @@ function ApplicantsPage() {
 								No available interviewers right now. Please wait until one becomes available.
 							</p>
 						) : null}
+						{interviewTypes.length === 0 ? (
+							<p className="results-message results-message--error">
+								No interview types found. Please create an interview type before creating a round.
+							</p>
+						) : null}
 
 						<form className="applicant-form" onSubmit={handleCreateRound}>
 							<label>
@@ -324,8 +329,18 @@ function ApplicantsPage() {
 								<input type="number" value={roundFormValues.roundNumber} readOnly />
 							</label>
 							<label>
-								<span>Round Name</span>
-								<input type="text" value={roundFormValues.roundName} onChange={handleRoundFieldChange('roundName')} required />
+								<span>Round</span>
+								<select value={roundFormValues.roundName} onChange={handleRoundFieldChange('roundName')} required>
+									{interviewTypes.length === 0 ? (
+										<option value="">No interview types</option>
+									) : (
+										interviewTypes.map((interviewType) => (
+											<option key={interviewType._id} value={interviewType.name}>
+												{interviewType.name}
+											</option>
+										))
+									)}
+								</select>
 							</label>
 							<label>
 								<span>Interviewer</span>
@@ -356,7 +371,7 @@ function ApplicantsPage() {
 								<button type="button" className="table-action-button" onClick={closeCreateRoundDialog} disabled={isSubmittingRound}>
 									Cancel
 								</button>
-								<button type="submit" className="hero-button" disabled={isSubmittingRound || availableInterviewers.length === 0}>
+								<button type="submit" className="hero-button" disabled={isSubmittingRound || availableInterviewers.length === 0 || interviewTypes.length === 0}>
 									{isSubmittingRound ? 'Creating...' : 'Save Round'}
 								</button>
 							</div>

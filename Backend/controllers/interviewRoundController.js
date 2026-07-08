@@ -3,6 +3,9 @@ const Applicant = require('../models/applicant');
 const Interviewer = require('../models/interviewer');
 
 const FINAL_ROUND_NUMBER = 3;
+const LOCKED_ROUND_STATUSES = ['completed', 'passed', 'rejected'];
+
+const isLockedRoundStatus = (status) => LOCKED_ROUND_STATUSES.includes(String(status || '').toLowerCase());
 
 //get the status of the applicant based on the round status
 const getApplicantStatusFromRound = (round) => {
@@ -98,16 +101,24 @@ exports.getInterviewRounds = async (req, res) => {
 // update an interview round by ID
 exports.updateInterviewRound = async (req, res) => {
 	try {
-		const round = await InterviewRound.findByIdAndUpdate(req.params.id, req.body, {
-			new: true,
-			runValidators: true,
-		});
+		const existingRound = await InterviewRound.findById(req.params.id);
 
-		if (!round) {
+		if (!existingRound) {
 			return res.status(404).json({
 				message: 'Interview round not found',
 			});
 		}
+
+		if (isLockedRoundStatus(existingRound.status)) {
+			return res.status(400).json({
+				message: 'This interview result is final and cannot be changed',
+			});
+		}
+
+		const round = await InterviewRound.findByIdAndUpdate(req.params.id, req.body, {
+			new: true,
+			runValidators: true,
+		});
 
 		await syncRoundParticipantStatuses(round);
 

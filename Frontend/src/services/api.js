@@ -13,6 +13,8 @@ export const createInterviewer = (payload) => api.post('/interviewers', payload)
 export const getInterviewRounds = () => api.get('/interview-rounds')
 export const createInterviewRound = (payload) => api.post('/interview-rounds', payload)
 export const updateInterviewRound = (id, payload) => api.put(`/interview-rounds/${id}`, payload)
+export const getInterviewTypes = () => api.get('/interview-types')
+export const createInterviewType = (payload) => api.post('/interview-types', payload)
 export const getBackendStatus = () => api.get('/')
 
 export default api

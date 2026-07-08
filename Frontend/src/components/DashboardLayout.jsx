@@ -6,6 +6,7 @@ const navLinks = [
 	{ to: '/results', label: 'Results' },
 	{ to: '/applicants', label: 'Applicants' },
 	{ to: '/interviewers', label: 'Interviewers' },
+	{ to: '/interview-types', label: 'Interview Types' },
 	{ to: '/interview-rounds', label: 'Interview Rounds' },
 ]
 

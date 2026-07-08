@@ -1,24 +1,3 @@
-const getApplicantBadgeClass = (status) => {
-	const normalizedStatus = String(status || '').toLowerCase()
-
-	if (normalizedStatus === 'inprogress') return 'status-badge status-badge--success'
-	if (normalizedStatus === 'rejected') return 'status-badge status-badge--danger'
-	if (normalizedStatus === 'completed' || normalizedStatus === 'passed') {
-		return 'status-badge status-badge--neutral'
-	}
-	return 'status-badge status-badge--warning'
-}
-
-const formatApplicantStatus = (status) => {
-	const normalizedStatus = String(status || '').toLowerCase()
-
-	if (normalizedStatus === 'inprogress') return 'In Progress'
-	if (normalizedStatus === 'completed') return 'Completed'
-	if (normalizedStatus === 'passed') return 'Passed'
-	if (normalizedStatus === 'rejected') return 'Rejected'
-	return 'New'
-}
-
 const getRoundStatusClass = (status) => {
 	const normalizedStatus = String(status || '').toLowerCase()
 

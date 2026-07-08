@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { updateInterviewRound } from '../services/api'
 
 const roundStatusOptions = ['Scheduled', 'Completed', 'Passed', 'Rejected']
+const lockedStatuses = ['completed', 'passed', 'rejected']
 
 const formatDateTime = (value) => {
 	if (!value) return 'N/A'
@@ -33,6 +34,8 @@ const formatRoundStatus = (status) => {
 	return 'Unknown'
 }
 
+const isLockedStatus = (status) => lockedStatuses.includes(String(status || '').toLowerCase())
+
 const getStageLabel = (round) => {
 	return round?.roundNumber ? `Round ${round.roundNumber}` : 'Round'
 }
@@ -63,28 +66,20 @@ const getLatestRoundByApplicant = (rounds) => {
 }
 
 function ResultsTable({ rounds, refresh }) {
-	const latestRounds = useMemo(() => getLatestRoundByApplicant(rounds), [rounds])
+	const latestRounds = useMemo(
+		() => getLatestRoundByApplicant(rounds).filter((round) => !isLockedStatus(round.status)),
+		[rounds],
+	)
 	const [drafts, setDrafts] = useState({})
 	const [savingRoundId, setSavingRoundId] = useState('')
 	const [message, setMessage] = useState('')
 	const [error, setError] = useState('')
 
-	useEffect(() => {
-		setDrafts((currentDrafts) => {
-			const nextDrafts = { ...currentDrafts }
-
-			latestRounds.forEach((round) => {
-				if (!nextDrafts[round._id]) {
-					nextDrafts[round._id] = {
-						status: round.status || 'Scheduled',
-						feedback: round.feedback || '',
-					}
-				}
-			})
-
-			return nextDrafts
-		})
-	}, [latestRounds])
+	const getDraft = (round) => ({
+		status: round.status || 'Scheduled',
+		feedback: round.feedback || '',
+		...drafts[round._id],
+	})
 
 	const handleFieldChange = (roundId, field, value) => {
 		setDrafts((currentDrafts) => ({
@@ -97,8 +92,16 @@ function ResultsTable({ rounds, refresh }) {
 	}
 
 	const handleSave = async (round) => {
-		const draft = drafts[round._id]
-		if (!draft) return
+		const draft = getDraft(round)
+		const applicantName = round.applicant?.name || round.applicant?.fullName || 'this applicant'
+
+		if (isLockedStatus(draft.status)) {
+			const confirmed = window.confirm(
+				`You are saving ${applicantName} as ${formatRoundStatus(draft.status)}. This result cannot be changed again. Please check once more before continuing.`,
+			)
+
+			if (!confirmed) return
+		}
 
 		setSavingRoundId(round._id)
 		setMessage('')
@@ -159,7 +162,7 @@ function ResultsTable({ rounds, refresh }) {
 						</tr>
 					) : (
 						latestRounds.map((round) => {
-							const draft = drafts[round._id] || {}
+							const draft = getDraft(round)
 							return (
 								<tr key={round._id}>
 									<td>

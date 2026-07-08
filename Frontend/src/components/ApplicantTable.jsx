@@ -22,15 +22,6 @@ const formatStatus = (status) => {
 	return 'New'
 }
 
-const formatDateTime = (value) => {
-	if (!value) return ''
-
-	const parsedDate = new Date(value)
-	if (Number.isNaN(parsedDate.getTime())) return ''
-
-	return parsedDate.toLocaleString()
-}
-
 const getEffectiveApplicantStatus = (applicant) => {
 	const normalizedStatus = String(applicant.status || '').toLowerCase()
 
@@ -94,9 +85,6 @@ function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId, on
 								{applicant.currentRound > 0
 									? applicant.currentRoundName || `Round ${applicant.currentRound}`
 									: 'Not in interview'}
-								{applicant.latestRoundAt ? (
-									<div className="applicant-round-meta">{formatDateTime(applicant.latestRoundAt)}</div>
-								) : null}
 							</td>
 							<td className="applicant-actions-cell">
 								{['new', 'to be scheduled', 'tobescheduled'].includes(
