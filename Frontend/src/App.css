@@ -321,7 +321,7 @@
   border: none;
   font: inherit;
   font-weight: 600;
-  border-radius: 2px;
+  border-radius: 999px;
   padding: 14px 22px;
   cursor: pointer;
   letter-spacing: 0.01em;
@@ -823,7 +823,8 @@
   color: #1f4e79;
 }
 
-.applicant-form input {
+.applicant-form input,
+.applicant-form select{
   width: 100%;
   box-sizing: border-box;
   border: 1px solid rgba(31, 78, 121, 0.18);
@@ -834,7 +835,8 @@
   background: #fff;
 }
 
-.applicant-form input:focus {
+.applicant-form input:focus,
+.applicant-form select:focus {
   outline: 2px solid rgba(32, 132, 72, 0.24);
   outline-offset: 2px;
 }
@@ -851,6 +853,7 @@
 .dashboard-panel td:last-child {
   width: 120px;
 }
+
 
 @media (max-width: 1024px) {
   .applicants-toolbar {
@@ -925,4 +928,22 @@
   background: #e5e7eb;
   color: #374151;
   border-color: #d1d5db;
+}
+
+.applicant-actions-cell {
+  text-align: center;
+  vertical-align: middle;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px;
+}
+
+.results-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 180px;
+  width: 100%;
 }

@@ -75,7 +75,7 @@ function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId, on
 						<th>Role</th>
                         <th>Status</th>
 						<th>Current Round</th>
-						<th>Actions</th>
+						<th className="applicant-actions-cell">Actions</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -98,7 +98,7 @@ function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId, on
 									<div className="applicant-round-meta">{formatDateTime(applicant.latestRoundAt)}</div>
 								) : null}
 							</td>
-							<td>
+							<td className="applicant-actions-cell">
 								{['new', 'to be scheduled', 'tobescheduled'].includes(
 									String(getEffectiveApplicantStatus(applicant)).toLowerCase(),
 								) ? (

@@ -7,7 +7,7 @@ import { createApplicant, createInterviewRound, deleteApplicant } from '../servi
 const formatDateTimeLocal = (value = new Date()) => {
 	const date = value instanceof Date ? value : new Date(value)
 	const pad = (number) => String(number).padStart(2, '0')
-	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+	return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
 function ApplicantsPage() {
@@ -115,6 +115,12 @@ function ApplicantsPage() {
 		setIsSubmittingRound(true)
 
 		try {
+
+			const [datePart, timePart] = roundFormValues.scheduledAt.split(' ');
+            const [day, month, year] = datePart.split('-').map(Number);
+            const [hours, minutes] = timePart.split(':').map(Number);
+
+			const parsedDate = new Date(year, month - 1, day, hours, minutes);
 			await createInterviewRound({
 				applicant: selectedApplicant._id,
 				interviewer: roundFormValues.interviewer,
@@ -122,7 +128,7 @@ function ApplicantsPage() {
 				roundName: roundFormValues.roundName,
 				status: 'Scheduled',
 				feedback: '',
-				scheduledAt: new Date(roundFormValues.scheduledAt).toISOString(),
+				scheduledAt: parsedDate.toISOString(),
 			})
 			setRoundFormMessage('Interview round created successfully.')
 			setIsRoundDialogOpen(false)
@@ -248,7 +254,16 @@ function ApplicantsPage() {
 							</label>
 							<label>
 								<span>Source</span>
-								<input type="text" value={formValues.source} onChange={handleFieldChange('source')} required />
+								<select
+									value={formValues.source}
+									onChange={handleFieldChange('source')}
+									required
+								>
+									<option value="Direct">Direct</option>
+									<option value="Referral">Referral</option>
+									<option value="LinkedIn">LinkedIn</option>
+									<option value="3rd Party">3rd Party</option>
+								</select>
 							</label>
 							<label>
 								<span>Experience</span>
@@ -328,7 +343,13 @@ function ApplicantsPage() {
 							</label>
 							<label>
 								<span>Scheduled At</span>
-								<input type="datetime-local" value={roundFormValues.scheduledAt} onChange={handleRoundFieldChange('scheduledAt')} required />
+								<input 
+                                 type="text" 
+                                 value={roundFormValues.scheduledAt} 
+                                 onChange={handleRoundFieldChange('scheduledAt')} 
+                                placeholder="DD-MM-YYYY HH:mm" 
+                                required 
+                                />
 							</label>
 
 							<div className="applicant-form-actions">
