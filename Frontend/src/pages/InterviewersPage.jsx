@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import DashboardLayout from '../components/DashboardLayout'
+import FormErrorPopup from '../components/FormErrorPopup'
 import InterviewerTable from '../components/InterviewerTable'
 import { useDashboardData } from '../hooks/useDashboardData'
 import { createInterviewer } from '../services/api'
@@ -85,12 +86,13 @@ function InterviewersPage() {
 			</section>
 
 			{formMessage ? <p className="results-message results-message--success">{formMessage}</p> : null}
-			{formError ? <p className="results-message results-message--error">{formError}</p> : null}
+			{formError && !isCreateDialogOpen ? <p className="results-message results-message--error">{formError}</p> : null}
 
 			<InterviewerTable interviewers={interviewers} />
 
 			{isCreateDialogOpen ? (
 				<div className="modal-backdrop" role="presentation" onClick={closeCreateDialog}>
+					<FormErrorPopup message={formError} onClose={() => setFormError('')} />
 					<div
 						className="modal-card"
 						role="dialog"
@@ -110,15 +112,15 @@ function InterviewersPage() {
 
 						<form className="applicant-form" onSubmit={handleCreateInterviewer}>
 							<label>
-								<span>Name</span>
+								<span className="required-label">Name</span>
 								<input type="text" value={formValues.name} onChange={handleFieldChange('name')} required />
 							</label>
 							<label>
-								<span>Email</span>
+								<span className="required-label">Email</span>
 								<input type="email" value={formValues.email} onChange={handleFieldChange('email')} required />
 							</label>
 							<label>
-								<span>Role</span>
+								<span className="required-label">Role</span>
 								<input type="text" value={formValues.role} onChange={handleFieldChange('role')} required />
 							</label>
 							<label>

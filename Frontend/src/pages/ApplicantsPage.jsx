@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import ApplicantTable from '../components/ApplicantTable'
 import DashboardLayout from '../components/DashboardLayout'
+import FormErrorPopup from '../components/FormErrorPopup'
 import { useDashboardData } from '../hooks/useDashboardData'
 import { createApplicant, createInterviewRound, deleteApplicant } from '../services/api'
 
@@ -228,7 +229,7 @@ function ApplicantsPage() {
 			</section>
 
 			{formMessage ? <p className="results-message results-message--success">{formMessage}</p> : null}
-			{formError ? <p className="results-message results-message--error">{formError}</p> : null}
+			{formError && !isCreateDialogOpen ? <p className="results-message results-message--error">{formError}</p> : null}
 
 			<div className="applicants-filter-bar">
 				<label>
@@ -250,6 +251,7 @@ function ApplicantsPage() {
 
 			{isCreateDialogOpen ? (
 				<div className="modal-backdrop" role="presentation" onClick={closeCreateDialog}>
+					<FormErrorPopup message={formError} onClose={() => setFormError('')} />
 					<div
 						className="modal-card"
 						role="dialog"
@@ -269,15 +271,15 @@ function ApplicantsPage() {
 
 						<form className="applicant-form" onSubmit={handleCreateApplicant}>
 							<label>
-								<span>Applicant ID</span>
+								<span className="required-label">Applicant ID</span>
 								<input type="text" value={formValues.id} onChange={handleFieldChange('id')} required />
 							</label>
 							<label>
-								<span>Name</span>
+								<span className="required-label">Name</span>
 								<input type="text" value={formValues.name} onChange={handleFieldChange('name')} required />
 							</label>
 							<label>
-								<span>Email</span>
+								<span className="required-label">Email</span>
 								<input type="email" value={formValues.email} onChange={handleFieldChange('email')} required />
 							</label>
 							<label>
@@ -285,11 +287,11 @@ function ApplicantsPage() {
 								<input type="url" value={formValues.linkedin} onChange={handleFieldChange('linkedin')} placeholder="https://www.linkedin.com/in/..." />
 							</label>
 							<label>
-								<span>Role</span>
+								<span className="required-label">Role</span>
 								<input type="text" value={formValues.role} onChange={handleFieldChange('role')} required />
 							</label>
 							<label>
-								<span>Source</span>
+								<span className="required-label">Source</span>
 								<select
 									value={formValues.source}
 									onChange={handleFieldChange('source')}
@@ -302,7 +304,7 @@ function ApplicantsPage() {
 								</select>
 							</label>
 							<label>
-								<span>Experience</span>
+								<span className="required-label">Experience</span>
 								<input type="text" value={formValues.experience} onChange={handleFieldChange('experience')} placeholder="e.g. 3 years" required />
 							</label>
 
@@ -339,7 +341,7 @@ function ApplicantsPage() {
 						</div>
 
 						{roundFormMessage ? <p className="results-message results-message--success">{roundFormMessage}</p> : null}
-						{roundFormError ? <p className="results-message results-message--error">{roundFormError}</p> : null}
+						<FormErrorPopup message={roundFormError} onClose={() => setRoundFormError('')} />
 						{availableInterviewers.length === 0 ? (
 							<p className="results-message results-message--error">
 								No available interviewers right now. Please wait until one becomes available.
@@ -365,7 +367,7 @@ function ApplicantsPage() {
 								<input type="number" value={roundFormValues.roundNumber} readOnly />
 							</label>
 							<label>
-								<span>Round</span>
+								<span className="required-label">Round</span>
 								<select value={roundFormValues.roundName} onChange={handleRoundFieldChange('roundName')} required>
 									{interviewTypes.length === 0 ? (
 										<option value="">No interview types</option>
@@ -379,7 +381,7 @@ function ApplicantsPage() {
 								</select>
 							</label>
 							<label>
-								<span>Interviewer</span>
+								<span className="required-label">Interviewer</span>
 								<select className="results-status-select" value={roundFormValues.interviewer} onChange={handleRoundFieldChange('interviewer')} required>
 									{availableInterviewers.length === 0 ? (
 										<option value="">No available interviewers</option>
@@ -393,7 +395,7 @@ function ApplicantsPage() {
 								</select>
 							</label>
 							<label>
-								<span>Scheduled At</span>
+								<span className="required-label">Scheduled At</span>
 								<input 
                                  type="text" 
                                  value={roundFormValues.scheduledAt} 

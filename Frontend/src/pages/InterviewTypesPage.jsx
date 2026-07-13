@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import DashboardLayout from '../components/DashboardLayout'
+import FormErrorPopup from '../components/FormErrorPopup'
 import InterviewTypeTable from '../components/InterviewTypeTable'
 import { useDashboardData } from '../hooks/useDashboardData'
 import { createInterviewType } from '../services/api'
@@ -86,12 +87,13 @@ function InterviewTypesPage() {
 			</section>
 
 			{formMessage ? <p className="results-message results-message--success">{formMessage}</p> : null}
-			{formError ? <p className="results-message results-message--error">{formError}</p> : null}
+			{formError && !isCreateDialogOpen ? <p className="results-message results-message--error">{formError}</p> : null}
 
 			<InterviewTypeTable interviewTypes={interviewTypes} />
 
 			{isCreateDialogOpen ? (
 				<div className="modal-backdrop" role="presentation" onClick={closeCreateDialog}>
+					<FormErrorPopup message={formError} onClose={() => setFormError('')} />
 					<div
 						className="modal-card"
 						role="dialog"
@@ -120,7 +122,7 @@ function InterviewTypesPage() {
 							</label>
 							<label>
 								<span>Duration</span>
-								<input type="number" min="1" value={formValues.duration} onChange={handleFieldChange('duration')} required />
+								<input type="number" min="1" value={formValues.duration} onChange={handleFieldChange('duration')} placeholder="e.g. 60 minutes" required />
 							</label>
 
 							<div className="applicant-form-actions">
