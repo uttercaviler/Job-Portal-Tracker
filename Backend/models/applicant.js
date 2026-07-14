@@ -28,7 +28,7 @@ const applicantSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ['New', 'Inprogress', 'To Be Scheduled', 'Completed', 'Rejected'],
+        enum: ['New', 'Inprogress', 'To Be Scheduled', 'Move To Next Round', 'Hold', 'Offered', 'Rejected'],
         default: 'New'
     },
     experience:{

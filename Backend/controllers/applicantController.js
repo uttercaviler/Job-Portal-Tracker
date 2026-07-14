@@ -1,6 +1,22 @@
 const Applicant = require('../models/applicant');
 const InterviewRound = require('../models/interviewRound');
 
+const getApplicantStatusFromLatestRound = (round) => {
+    if (!round) return 'New';
+
+    const normalizedStatus = String(round.status || '').toLowerCase();
+
+    if (normalizedStatus === 'passed') return 'To Be Scheduled';
+    if (normalizedStatus === 'offered' || normalizedStatus === 'completed') {
+        return round.roundNumber >= 3 ? 'Offered' : 'To Be Scheduled';
+    }
+    if (normalizedStatus === 'hold') return 'Hold';
+    if (normalizedStatus === 'rejected') return 'Rejected';
+    if (normalizedStatus === 'scheduled') return 'Inprogress';
+
+    return 'New';
+};
+
 // Create Applicant
 exports.createApplicant = async (req, res) => {
     try {
@@ -124,16 +140,44 @@ currentRound=Math.max(...rounds.map(r=>r.roundNumber)
 }
 
 const latestRound = rounds.length > 0 ? rounds[rounds.length - 1] : null;
+const syncedApplicantStatus = getApplicantStatusFromLatestRound(latestRound);
+
+if (applicant.status !== syncedApplicantStatus) {
+    applicant.status = syncedApplicantStatus;
+    await applicant.save();
+}
+
 const latestCompletedRound = [...rounds].reverse().find((round) => {
     const normalizedStatus = String(round.status || '').toLowerCase();
-    return normalizedStatus === 'passed' || normalizedStatus === 'completed';
+    return ['passed', 'offered', 'completed'].includes(normalizedStatus);
 });
 
-const progressSummary = latestCompletedRound
-    ? `Round ${latestCompletedRound.roundNumber} completed on ${new Date(latestCompletedRound.updatedAt || latestCompletedRound.createdAt).toLocaleString()}`
-    : latestRound
-        ? `Round ${latestRound.roundNumber}${String(latestRound.status || '').toLowerCase() === 'scheduled' ? ' scheduled' : ''}`
-        : 'Not in interview';
+const getProgressSummary = (round) => {
+    if (!round) return 'Not in interview';
+
+    const normalizedStatus = String(round.status || '').toLowerCase();
+    const activityDate = new Date(round.updatedAt || round.createdAt).toLocaleString();
+
+    if (normalizedStatus === 'passed') {
+        return `Round ${round.roundNumber} completed on ${activityDate}`;
+    }
+
+    if ((normalizedStatus === 'offered' || normalizedStatus === 'completed') && round.roundNumber >= 3) {
+        return `Round ${round.roundNumber} offered on ${activityDate}`;
+    }
+
+    if (normalizedStatus === 'offered' || normalizedStatus === 'completed') {
+        return `Round ${round.roundNumber} completed on ${activityDate}`;
+    }
+
+    if (normalizedStatus === 'hold') {
+        return `Round ${round.roundNumber} on hold`;
+    }
+
+    return `Round ${round.roundNumber}${normalizedStatus === 'scheduled' ? ' scheduled' : ''}`;
+};
+
+const progressSummary = latestRound ? getProgressSummary(latestRound) : 'Not in interview';
 
 res.status(200).json({
     applicant,

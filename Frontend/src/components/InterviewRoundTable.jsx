@@ -2,7 +2,8 @@ const getRoundStatusClass = (status) => {
 	const normalizedStatus = String(status || '').toLowerCase()
 
 	if (normalizedStatus === 'scheduled') return 'status-badge status-badge--warning'
-	if (normalizedStatus === 'completed' || normalizedStatus === 'passed') {
+	if (normalizedStatus === 'hold') return 'status-badge status-badge--info'
+	if (normalizedStatus === 'completed' || normalizedStatus === 'passed' || normalizedStatus === 'offered') {
 		return 'status-badge status-badge--success'
 	}
 	if (normalizedStatus === 'rejected') return 'status-badge status-badge--danger'
@@ -13,8 +14,10 @@ const formatRoundStatus = (status) => {
 	const normalizedStatus = String(status || '').toLowerCase()
 
 	if (normalizedStatus === 'scheduled') return 'Scheduled'
-	if (normalizedStatus === 'completed') return 'Completed'
-	if (normalizedStatus === 'passed') return 'Passed'
+	if (normalizedStatus === 'hold') return 'Hold'
+	if (normalizedStatus === 'completed') return 'Offered'
+	if (normalizedStatus === 'passed') return 'Move to Next Round'
+	if (normalizedStatus === 'offered') return 'Offered'
 	if (normalizedStatus === 'rejected') return 'Rejected'
 	return 'Unknown'
 }

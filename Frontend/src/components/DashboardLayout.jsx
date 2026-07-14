@@ -10,7 +10,35 @@ const navLinks = [
 	{ to: '/interview-rounds', label: 'Interview Rounds' },
 ]
 
-function DashboardLayout({ applicantsCount, interviewersCount, roundsCount, lastSynced, error, children }) {
+const getApplicantStatusCounts = (applicants) => {
+	return applicants.reduce(
+		(counts, applicant) => {
+			const status = String(applicant.effectiveStatus || applicant.status || '').toLowerCase()
+
+			if (status === 'inprogress' || status === 'in-progress') counts.inProgress += 1
+			if (status === 'offered') counts.offered += 1
+			if (status === 'rejected') counts.rejected += 1
+
+			return counts
+		},
+		{ inProgress: 0, offered: 0, rejected: 0 },
+	)
+}
+
+function DashboardLayout({
+	applicants = [],
+	applicantsCount,
+	interviewersCount,
+	roundsCount,
+	inProgressCount,
+	offeredCount,
+	rejectedCount,
+	lastSynced,
+	error,
+	children,
+}) {
+	const statusCounts = getApplicantStatusCounts(applicants)
+
 	return (
 		<main className="dashboard-shell">
 			<section className="topbar" aria-label="Primary navigation">
@@ -71,6 +99,9 @@ function DashboardLayout({ applicantsCount, interviewersCount, roundsCount, last
 				<DashboardCard label="Applicants" value={applicantsCount} />
 				<DashboardCard label="Interviewers" value={interviewersCount} />
 				<DashboardCard label="Rounds" value={roundsCount} />
+				<DashboardCard label="In Progress" value={inProgressCount ?? statusCounts.inProgress} />
+				<DashboardCard label="Offered" value={offeredCount ?? statusCounts.offered} />
+				<DashboardCard label="Rejected" value={rejectedCount ?? statusCounts.rejected} />
 			</section>
 
 			<p className="sync-note">Last synced: {lastSynced || 'just now'}</p>

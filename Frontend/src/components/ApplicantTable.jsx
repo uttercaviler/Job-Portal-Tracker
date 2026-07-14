@@ -7,8 +7,9 @@ const getBadgeClass = (status) => {
 	if (normalizedStatus === 'to be scheduled' || normalizedStatus === 'tobescheduled') {
 		return 'status-badge status-badge--warning'
 	}
+	if (normalizedStatus === 'hold') return 'status-badge status-badge--info'
+	if (normalizedStatus === 'offered') return 'status-badge status-badge--success'
 	if (normalizedStatus === 'rejected') return 'status-badge status-badge--danger'
-	if (normalizedStatus === 'completed') return 'status-badge status-badge--neutral'
 	return 'status-badge status-badge--warning'
 }
 
@@ -17,29 +18,50 @@ const formatStatus = (status) => {
 
 	if (normalizedStatus === 'inprogress' || normalizedStatus === 'in-progress') return 'In Progress'
 	if (normalizedStatus === 'to be scheduled' || normalizedStatus === 'tobescheduled') return 'To Be Scheduled'
-	if (normalizedStatus === 'completed') return 'Completed'
+	if (normalizedStatus === 'hold') return 'Hold'
+	if (normalizedStatus === 'offered') return 'Offered'
 	if (normalizedStatus === 'rejected') return 'Rejected'
 	return 'New'
 }
 
 const getEffectiveApplicantStatus = (applicant) => {
 	const normalizedStatus = String(applicant.status || '').toLowerCase()
+	const latestRoundStatus = String(applicant.latestRoundStatus || '').toLowerCase()
+
+	if (latestRoundStatus === 'scheduled') {
+		return 'inprogress'
+	}
+
+	if (latestRoundStatus === 'passed') {
+		return 'to be scheduled'
+	}
+
+	if (latestRoundStatus === 'offered' || latestRoundStatus === 'completed') {
+		return applicant.currentRound >= 3 ? 'offered' : 'to be scheduled'
+	}
+
+	if (latestRoundStatus === 'hold') {
+		return 'hold'
+	}
+
+	if (latestRoundStatus === 'rejected') {
+		return 'rejected'
+	}
 
 	if (normalizedStatus === 'to be scheduled' || normalizedStatus === 'tobescheduled') {
 		return 'to be scheduled'
 	}
 
-	if (normalizedStatus === 'completed') {
-		return 'completed'
+	if (normalizedStatus === 'hold') {
+		return 'hold'
+	}
+
+	if (normalizedStatus === 'offered' || normalizedStatus === 'completed') {
+		return applicant.currentRound >= 3 ? 'offered' : 'to be scheduled'
 	}
 
 	if (normalizedStatus === 'rejected') {
 		return 'rejected'
-	}
-
-	const latestRoundStatus = String(applicant.latestRoundStatus || '').toLowerCase()
-	if (latestRoundStatus === 'passed' || latestRoundStatus === 'completed') {
-		return applicant.currentRound >= 3 ? 'completed' : 'to be scheduled'
 	}
 
 	if (normalizedStatus === 'inprogress' || normalizedStatus === 'in-progress') {
@@ -51,6 +73,16 @@ const getEffectiveApplicantStatus = (applicant) => {
 	}
 
 	return normalizedStatus || 'new'
+}
+
+const canCreateRound = (applicant) => {
+	const latestRoundStatus = String(applicant.latestRoundStatus || '').toLowerCase()
+
+	if (latestRoundStatus === 'scheduled') return false
+
+	return ['new', 'to be scheduled', 'tobescheduled'].includes(
+		String(getEffectiveApplicantStatus(applicant)).toLowerCase(),
+	)
 }
 
 function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId, onCreateRound }) {
@@ -87,15 +119,13 @@ function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId, on
 									: 'Not in interview'}
 							</td>
 							<td className="applicant-actions-cell">
-								{['new', 'to be scheduled', 'tobescheduled'].includes(
-									String(getEffectiveApplicantStatus(applicant)).toLowerCase(),
-								) ? (
+								{canCreateRound(applicant) ? (
 									<button
 										type="button"
 										className="table-action-button"
 										onClick={() => onCreateRound(applicant)}
 									>
-										Create Round
+										Schedule
 									</button>
 								) : null}
 								<button

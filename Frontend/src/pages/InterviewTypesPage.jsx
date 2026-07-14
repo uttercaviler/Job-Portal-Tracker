@@ -70,6 +70,7 @@ function InterviewTypesPage() {
 
 	return (
 		<DashboardLayout
+			applicants={applicants}
 			applicantsCount={applicants.length}
 			interviewersCount={interviewers.length}
 			roundsCount={rounds.length}

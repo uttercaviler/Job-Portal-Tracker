@@ -8,6 +8,27 @@ import {
 	getInterviewTypes,
 } from '../services/api'
 
+const getEffectiveApplicantStatus = ({ status, latestRoundStatus, currentRound }) => {
+	const normalizedStatus = String(status || '').toLowerCase()
+	const normalizedRoundStatus = String(latestRoundStatus || '').toLowerCase()
+
+	if (normalizedRoundStatus === 'scheduled') return 'inprogress'
+	if (normalizedRoundStatus === 'passed') return 'to be scheduled'
+	if (normalizedRoundStatus === 'offered' || normalizedRoundStatus === 'completed') {
+		return currentRound >= 3 ? 'offered' : 'to be scheduled'
+	}
+	if (normalizedRoundStatus === 'hold') return 'hold'
+	if (normalizedRoundStatus === 'rejected') return 'rejected'
+
+	if (normalizedStatus === 'inprogress' || normalizedStatus === 'in-progress') return 'inprogress'
+	if (normalizedStatus === 'offered') return currentRound >= 3 ? 'offered' : 'to be scheduled'
+	if (normalizedStatus === 'rejected') return 'rejected'
+	if (normalizedStatus === 'hold') return 'hold'
+	if (normalizedStatus === 'to be scheduled' || normalizedStatus === 'tobescheduled') return 'to be scheduled'
+
+	return normalizedStatus || 'new'
+}
+
 export function useDashboardData() {
 	const [applicants, setApplicants] = useState([])
 	const [interviewers, setInterviewers] = useState([])
@@ -33,16 +54,26 @@ export function useDashboardData() {
 					try {
 						const progressResponse = await getApplicantProgress(applicant._id)
 						const currentRound = progressResponse.data.currentRound ?? 0
+						const latestRoundStatus = progressResponse.data.latestRound?.status || ''
+						const syncedStatus = progressResponse.data.applicant?.status || applicant.status || ''
+						const effectiveStatus = getEffectiveApplicantStatus({
+							status: syncedStatus,
+							latestRoundStatus,
+							currentRound,
+						})
 
 						return {
 							...applicant,
+							status: syncedStatus,
 							currentRound,
 							currentRoundName: progressResponse.data.progressSummary || '',
-							latestRoundStatus: progressResponse.data.latestRound?.status || '',
+							latestRoundStatus,
+							effectiveStatus,
+							latestRoundScheduledAt: progressResponse.data.latestRound?.scheduledAt || '',
 							latestRoundAt:
-								progressResponse.data.latestCompletedRound?.updatedAt ||
 								progressResponse.data.latestRound?.updatedAt ||
 								progressResponse.data.latestRound?.createdAt ||
+								progressResponse.data.latestCompletedRound?.updatedAt ||
 								'',
 						}
 					} catch {
@@ -51,6 +82,12 @@ export function useDashboardData() {
 							currentRound: 0,
 							currentRoundName: '',
 							latestRoundStatus: '',
+							effectiveStatus: getEffectiveApplicantStatus({
+								status: applicant.status,
+								latestRoundStatus: '',
+								currentRound: 0,
+							}),
+							latestRoundScheduledAt: '',
 							latestRoundAt: '',
 						}
 					}

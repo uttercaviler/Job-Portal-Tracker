@@ -31,6 +31,8 @@ const interviewRoundSchema = new mongoose.Schema({
             'Scheduled',
             'Completed',
             'Passed',
+            'Hold',
+            'Offered',
             'Rejected'
         ],
 

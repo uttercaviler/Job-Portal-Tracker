@@ -1,8 +1,14 @@
 import { useMemo, useState } from 'react'
 import { updateInterviewRound } from '../services/api'
 
-const roundStatusOptions = ['Scheduled', 'Completed', 'Passed', 'Rejected']
-const lockedStatuses = ['completed', 'passed', 'rejected']
+const roundStatusOptions = [
+	{ value: 'Hold', label: 'Hold' },
+	{ value: 'Passed', label: 'Move to Next Round' },
+	{ value: 'Offered', label: 'Offered' },
+	{ value: 'Rejected', label: 'Rejected' },
+]
+const finalRoundNumber = 3
+const lockedStatuses = ['completed', 'passed', 'offered', 'rejected']
 
 const formatDateTime = (value) => {
 	if (!value) return 'N/A'
@@ -18,8 +24,10 @@ const getRoundStatusClass = (status) => {
 	const normalizedStatus = String(status || '').toLowerCase()
 
 	if (normalizedStatus === 'scheduled') return 'status-badge status-badge--warning'
+	if (normalizedStatus === 'hold') return 'status-badge status-badge--info'
 	if (normalizedStatus === 'completed') return 'status-badge status-badge--info'
 	if (normalizedStatus === 'passed') return 'status-badge status-badge--success'
+	if (normalizedStatus === 'offered') return 'status-badge status-badge--success'
 	if (normalizedStatus === 'rejected') return 'status-badge status-badge--danger'
 	return 'status-badge status-badge--neutral'
 }
@@ -28,8 +36,10 @@ const formatRoundStatus = (status) => {
 	const normalizedStatus = String(status || '').toLowerCase()
 
 	if (normalizedStatus === 'scheduled') return 'Scheduled'
-	if (normalizedStatus === 'completed') return 'Completed'
-	if (normalizedStatus === 'passed') return 'Promoted'
+	if (normalizedStatus === 'hold') return 'Hold'
+	if (normalizedStatus === 'completed') return 'Offered'
+	if (normalizedStatus === 'passed') return 'Move to Next Round'
+	if (normalizedStatus === 'offered') return 'Offered'
 	if (normalizedStatus === 'rejected') return 'Rejected'
 	return 'Unknown'
 }
@@ -76,7 +86,7 @@ function ResultsTable({ rounds, refresh }) {
 	const [error, setError] = useState('')
 
 	const getDraft = (round) => ({
-		status: round.status || 'Scheduled',
+		status: '',
 		feedback: round.feedback || '',
 		...drafts[round._id],
 	})
@@ -94,6 +104,16 @@ function ResultsTable({ rounds, refresh }) {
 	const handleSave = async (round) => {
 		const draft = getDraft(round)
 		const applicantName = round.applicant?.name || round.applicant?.fullName || 'this applicant'
+
+		if (!draft.status) {
+			setError('Please choose Hold, Move to Next Round, Offered, or Rejected before saving.')
+			return
+		}
+
+		if (draft.status === 'Offered' && round.roundNumber < finalRoundNumber) {
+			setError('Offer can be marked only after completing round 3.')
+			return
+		}
 
 		if (isLockedStatus(draft.status)) {
 			const confirmed = window.confirm(
@@ -133,7 +153,7 @@ function ResultsTable({ rounds, refresh }) {
 			<div className="section-header">
 				<h2>Results</h2>
 				<p>
-					Review the latest round for each applicant, add interviewer feedback, and promote or reject the candidate.
+					Review the latest round for each applicant, add interviewer feedback, and choose the next action.
 				</p>
 			</div>
 
@@ -197,12 +217,15 @@ function ResultsTable({ rounds, refresh }) {
 										<div className="results-actions">
 											<select
 												className="results-status-select"
-												value={draft.status || round.status}
+												value={draft.status}
 												onChange={(event) => handleFieldChange(round._id, 'status', event.target.value)}
 											>
-												{roundStatusOptions.map((option) => (
-													<option key={option} value={option}>
-														{option}
+												<option value="">Choose action</option>
+												{roundStatusOptions
+													.filter((option) => option.value !== 'Offered' || round.roundNumber >= finalRoundNumber)
+													.map((option) => (
+													<option key={option.value} value={option.value}>
+														{option.label}
 													</option>
 												))}
 											</select>
