@@ -93,10 +93,29 @@ function DashboardLayout({
 								Results
 							</Link>
 						</div>
-						<div className="hero-visual" aria-hidden="true">
-							<div className="hero-card hero-card-one" />
-							<div className="hero-card hero-card-two" />
-							<div className="hero-card hero-card-three" />
+						<div className="hero-visual" aria-label="Pipeline snapshot">
+							<div className="hero-visual-header">
+								<span>Pipeline Snapshot</span>
+								<strong>{applicantsCount}</strong>
+							</div>
+							<div className="hero-pipeline">
+								<div className="hero-pipeline-step">
+									<span>Applicants</span>
+									<strong>{applicantsCount}</strong>
+								</div>
+								<div className="hero-pipeline-step">
+									<span>In Progress</span>
+									<strong>{inProgressCount ?? statusCounts.inProgress}</strong>
+								</div>
+								<div className="hero-pipeline-step">
+									<span>Offered</span>
+									<strong>{offeredCount ?? statusCounts.offered}</strong>
+								</div>
+								<div className="hero-pipeline-step">
+									<span>Rejected</span>
+									<strong>{rejectedCount ?? statusCounts.rejected}</strong>
+								</div>
+							</div>
 						</div>
 					</section>
 
