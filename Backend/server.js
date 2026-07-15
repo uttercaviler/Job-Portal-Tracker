@@ -9,6 +9,7 @@ const interviewRoundRoutes=require(
 './routes/interviewRoundRoutes'
 );
 const interviewTypeRoutes = require('./routes/interviewTypeRoutes');
+const roleRoutes = require('./routes/roleRoutes');
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use('/applicants', applicantRoutes);
 app.use('/interviewers', interviewerRoutes);
 app.use('/interview-rounds', interviewRoundRoutes);
 app.use('/interview-types', interviewTypeRoutes);
+app.use('/roles', roleRoutes);
 app.get('/', (req, res) => {
     res.send('Backend Running');
 });

@@ -3,11 +3,12 @@ import DashboardLayout from '../components/DashboardLayout'
 import FormErrorPopup from '../components/FormErrorPopup'
 import InterviewTypeTable from '../components/InterviewTypeTable'
 import { useDashboardData } from '../hooks/useDashboardData'
-import { createInterviewType } from '../services/api'
+import { createInterviewType, deleteInterviewType } from '../services/api'
 
 function InterviewTypesPage() {
 	const { applicants, interviewers, rounds, interviewTypes, error, lastSynced, refresh } = useDashboardData()
 	const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+	const [deletingInterviewTypeId, setDeletingInterviewTypeId] = useState('')
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [formError, setFormError] = useState('')
 	const [formMessage, setFormMessage] = useState('')
@@ -68,6 +69,26 @@ function InterviewTypesPage() {
 		}
 	}
 
+	const handleDeleteInterviewType = async (interviewType) => {
+		const confirmed = window.confirm(`Delete ${interviewType.name || 'this interview type'}? This cannot be undone.`)
+
+		if (!confirmed) return
+
+		setFormError('')
+		setFormMessage('')
+		setDeletingInterviewTypeId(interviewType._id)
+
+		try {
+			await deleteInterviewType(interviewType._id)
+			setFormMessage('Interview type deleted successfully.')
+			await refresh()
+		} catch (requestError) {
+			setFormError(requestError?.response?.data?.message || requestError.message || 'Unable to delete interview type.')
+		} finally {
+			setDeletingInterviewTypeId('')
+		}
+	}
+
 	return (
 		<DashboardLayout
 			applicants={applicants}
@@ -90,8 +111,11 @@ function InterviewTypesPage() {
 			{formMessage ? <p className="results-message results-message--success">{formMessage}</p> : null}
 			{formError && !isCreateDialogOpen ? <p className="results-message results-message--error">{formError}</p> : null}
 
-			<InterviewTypeTable interviewTypes={interviewTypes} />
-
+			<InterviewTypeTable
+				interviewTypes={interviewTypes}
+				onDeleteInterviewType={handleDeleteInterviewType}
+				deletingInterviewTypeId={deletingInterviewTypeId}
+			/>
 			{isCreateDialogOpen ? (
 				<div className="modal-backdrop" role="presentation" onClick={closeCreateDialog}>
 					<FormErrorPopup message={formError} onClose={() => setFormError('')} />

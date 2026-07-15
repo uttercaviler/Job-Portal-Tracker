@@ -6,12 +6,14 @@ import {
 	getInterviewRounds,
 	getInterviewers,
 	getInterviewTypes,
+	getRoles,
 } from '../services/api'
 
 const getEffectiveApplicantStatus = ({ status, latestRoundStatus, currentRound }) => {
 	const normalizedStatus = String(status || '').toLowerCase()
 	const normalizedRoundStatus = String(latestRoundStatus || '').toLowerCase()
 
+	if (normalizedStatus === 'hold') return 'hold'
 	if (normalizedRoundStatus === 'scheduled') return 'inprogress'
 	if (normalizedRoundStatus === 'passed') return 'to be scheduled'
 	if (normalizedRoundStatus === 'offered' || normalizedRoundStatus === 'completed') {
@@ -23,7 +25,6 @@ const getEffectiveApplicantStatus = ({ status, latestRoundStatus, currentRound }
 	if (normalizedStatus === 'inprogress' || normalizedStatus === 'in-progress') return 'inprogress'
 	if (normalizedStatus === 'offered') return currentRound >= 3 ? 'offered' : 'to be scheduled'
 	if (normalizedStatus === 'rejected') return 'rejected'
-	if (normalizedStatus === 'hold') return 'hold'
 	if (normalizedStatus === 'to be scheduled' || normalizedStatus === 'tobescheduled') return 'to be scheduled'
 
 	return normalizedStatus || 'new'
@@ -34,18 +35,20 @@ export function useDashboardData() {
 	const [interviewers, setInterviewers] = useState([])
 	const [rounds, setRounds] = useState([])
 	const [interviewTypes, setInterviewTypes] = useState([])
+	const [roles, setRoles] = useState([])
 	const [status, setStatus] = useState('Loading backend...')
 	const [error, setError] = useState('')
 	const [lastSynced, setLastSynced] = useState('')
 
 	const loadData = async () => {
 		try {
-			const [applicantsResponse, interviewersResponse, roundsResponse, interviewTypesResponse, statusResponse] =
+			const [applicantsResponse, interviewersResponse, roundsResponse, interviewTypesResponse, rolesResponse, statusResponse] =
 				await Promise.all([
 					getApplicants(),
 					getInterviewers(),
 					getInterviewRounds(),
 					getInterviewTypes(),
+					getRoles(),
 					getBackendStatus(),
 				])
 
@@ -98,6 +101,7 @@ export function useDashboardData() {
 			setInterviewers(interviewersResponse.data)
 			setRounds(roundsResponse.data)
 			setInterviewTypes(interviewTypesResponse.data)
+			setRoles(rolesResponse.data)
 			setStatus(statusResponse.data)
 			setError('')
 			setLastSynced(new Date().toLocaleTimeString())
@@ -122,6 +126,7 @@ export function useDashboardData() {
 		interviewers,
 		rounds,
 		interviewTypes,
+		roles,
 		status,
 		error,
 		lastSynced,

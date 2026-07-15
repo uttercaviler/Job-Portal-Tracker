@@ -15,6 +15,11 @@ export const createInterviewRound = (payload) => api.post('/interview-rounds', p
 export const updateInterviewRound = (id, payload) => api.put(`/interview-rounds/${id}`, payload)
 export const getInterviewTypes = () => api.get('/interview-types')
 export const createInterviewType = (payload) => api.post('/interview-types', payload)
+export const getRoles = () => api.get('/roles')
+export const createRole = (payload) => api.post('/roles', payload)
+export const updateRole = (id, payload) => api.put(`/roles/${id}`, payload)
+export const deleteRole = (id) => api.delete(`/roles/${id}`)
 export const getBackendStatus = () => api.get('/')
+export const deleteInterviewType= (id) => api.delete(`/interview-types/${id}`)
 
 export default api

@@ -6,6 +6,7 @@ import InterviewRoundsPage from './pages/InterviewRoundsPage'
 import InterviewersPage from './pages/InterviewersPage'
 import InterviewTypesPage from './pages/InterviewTypesPage'
 import ResultsPage from './pages/ResultsPage'
+import RolesPage from './pages/RolesPage'
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         <Route path="/interview-types" element={<InterviewTypesPage />} />
         <Route path="/interview-rounds" element={<InterviewRoundsPage />} />
         <Route path="/results" element={<ResultsPage />} />
+        <Route path="/roles" element={<RolesPage />} />
       </Routes>
     </BrowserRouter>
   )

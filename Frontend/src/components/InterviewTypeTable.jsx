@@ -1,4 +1,4 @@
-function InterviewTypeTable({ interviewTypes }) {
+function InterviewTypeTable({ interviewTypes , onDeleteInterviewType, deletingInterviewTypeId }) {
 	return (
 		<section>
 			<h2>Interview Types</h2>
@@ -8,6 +8,7 @@ function InterviewTypeTable({ interviewTypes }) {
 						<th>Name</th>
 						<th>Type</th>
 						<th>Duration</th>
+						<th className="interview-type-actions-cell">Actions</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -16,6 +17,16 @@ function InterviewTypeTable({ interviewTypes }) {
 							<td>{interviewType.name || 'N/A'}</td>
 							<td>{interviewType.type || 'N/A'}</td>
 							<td>{interviewType.duration ? `${interviewType.duration} minutes` : 'N/A'}</td>
+							<td className="applicant-actions-cell">
+								<button
+									type="button"
+									className="table-action-button table-action-button--danger"
+									onClick={()=> onDeleteInterviewType(interviewType)}
+									disabled={deletingInterviewTypeId===interviewType._id}
+									>
+									{deletingInterviewTypeId===interviewType._id ? 'Deleting...': 'Delete'}
+									</button>
+							</td>
 						</tr>
 					))}
 				</tbody>

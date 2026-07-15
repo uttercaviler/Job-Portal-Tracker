@@ -1,7 +1,20 @@
 const Applicant = require('../models/applicant');
 const InterviewRound = require('../models/interviewRound');
+const Role = require('../models/role');
 
-const getApplicantStatusFromLatestRound = (round) => {
+const escapeRegExp = (value) => String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const getRoleForApplicant = async (applicantRole) => {
+    if (!applicantRole) return null;
+
+    return Role.findOne({
+        name: new RegExp(`^${escapeRegExp(applicantRole)}$`, 'i'),
+    });
+};
+
+const getApplicantStatusFromLatestRound = (round, role) => {
+    if (role && role.hasOpening === false) return 'Hold';
+
     if (!round) return 'New';
 
     const normalizedStatus = String(round.status || '').toLowerCase();
@@ -140,7 +153,8 @@ currentRound=Math.max(...rounds.map(r=>r.roundNumber)
 }
 
 const latestRound = rounds.length > 0 ? rounds[rounds.length - 1] : null;
-const syncedApplicantStatus = getApplicantStatusFromLatestRound(latestRound);
+const applicantRole = await getRoleForApplicant(applicant.role);
+const syncedApplicantStatus = getApplicantStatusFromLatestRound(latestRound, applicantRole);
 
 if (applicant.status !== syncedApplicantStatus) {
     applicant.status = syncedApplicantStatus;

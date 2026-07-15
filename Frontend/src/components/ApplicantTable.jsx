@@ -28,6 +28,10 @@ const getEffectiveApplicantStatus = (applicant) => {
 	const normalizedStatus = String(applicant.status || '').toLowerCase()
 	const latestRoundStatus = String(applicant.latestRoundStatus || '').toLowerCase()
 
+	if (normalizedStatus === 'hold') {
+		return 'hold'
+	}
+
 	if (latestRoundStatus === 'scheduled') {
 		return 'inprogress'
 	}
@@ -50,10 +54,6 @@ const getEffectiveApplicantStatus = (applicant) => {
 
 	if (normalizedStatus === 'to be scheduled' || normalizedStatus === 'tobescheduled') {
 		return 'to be scheduled'
-	}
-
-	if (normalizedStatus === 'hold') {
-		return 'hold'
 	}
 
 	if (normalizedStatus === 'offered' || normalizedStatus === 'completed') {

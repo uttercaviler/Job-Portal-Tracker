@@ -1,10 +1,11 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import DashboardCard from './DashboardCard'
 
 const navLinks = [
 	{ to: '/', label: 'Home' },
 	{ to: '/results', label: 'Results' },
 	{ to: '/applicants', label: 'Applicants' },
+	{ to: '/roles', label: 'Roles' },
 	{ to: '/interviewers', label: 'Interviewers' },
 	{ to: '/interview-types', label: 'Interview Types' },
 	{ to: '/interview-rounds', label: 'Interview Rounds' },
@@ -38,6 +39,8 @@ function DashboardLayout({
 	children,
 }) {
 	const statusCounts = getApplicantStatusCounts(applicants)
+	const location = useLocation()
+	const isHomePage = location.pathname === '/'
 
 	return (
 		<main className="dashboard-shell">
@@ -70,39 +73,43 @@ function DashboardLayout({
 				</nav>
 			</section>
 
-			<section className="notice-bar" aria-label="Status announcement">
-				<p>
-					Use the navigation menu above or below links to review all the applicants,
-					interviewers, and interview rounds.
-				</p>
-			</section>
+			{isHomePage ? (
+				<>
+					<section className="notice-bar" aria-label="Status announcement">
+						<p>
+							Use the navigation menu above or below links to review all the applicants,
+							interviewers, and interview rounds.
+						</p>
+					</section>
 
-			<section className="hero-panel">
-				<div className="hero-copy">
-					<h1>Job Portal Tracker</h1>
-					<p className="hero-description">
-						Submit applications, prequalify candidates, and manage interview rounds
-						with a clean workflow built for future expansion.
-					</p>
-					<Link to="/results" className="hero-button">
-						Results
-					</Link>
-				</div>
-				<div className="hero-visual" aria-hidden="true">
-					<div className="hero-card hero-card-one" />
-					<div className="hero-card hero-card-two" />
-					<div className="hero-card hero-card-three" />
-				</div>
-			</section>
+					<section className="hero-panel">
+						<div className="hero-copy">
+							<h1>Job Portal Tracker</h1>
+							<p className="hero-description">
+								Submit applications, prequalify candidates, and manage interview rounds
+								with a clean workflow built for future expansion.
+							</p>
+							<Link to="/results" className="hero-button">
+								Results
+							</Link>
+						</div>
+						<div className="hero-visual" aria-hidden="true">
+							<div className="hero-card hero-card-one" />
+							<div className="hero-card hero-card-two" />
+							<div className="hero-card hero-card-three" />
+						</div>
+					</section>
 
-			<section className="dashboard-metrics" aria-label="Dashboard summary">
-				<DashboardCard label="Applicants" value={applicantsCount} />
-				<DashboardCard label="Interviewers" value={interviewersCount} />
-				<DashboardCard label="Rounds" value={roundsCount} />
-				<DashboardCard label="In Progress" value={inProgressCount ?? statusCounts.inProgress} />
-				<DashboardCard label="Offered" value={offeredCount ?? statusCounts.offered} />
-				<DashboardCard label="Rejected" value={rejectedCount ?? statusCounts.rejected} />
-			</section>
+					<section className="dashboard-metrics" aria-label="Dashboard summary">
+						<DashboardCard label="Applicants" value={applicantsCount} />
+						<DashboardCard label="Interviewers" value={interviewersCount} />
+						<DashboardCard label="Rounds" value={roundsCount} />
+						<DashboardCard label="In Progress" value={inProgressCount ?? statusCounts.inProgress} />
+						<DashboardCard label="Offered" value={offeredCount ?? statusCounts.offered} />
+						<DashboardCard label="Rejected" value={rejectedCount ?? statusCounts.rejected} />
+					</section>
+				</>
+			) : null}
 
 			<p className="sync-note">Last synced: {lastSynced || 'just now'}</p>
 
