@@ -41,6 +41,10 @@ const applicantSchema = new mongoose.Schema({
         type: Date,
         default: Date.now,
     },
+    isArchived: {
+        type: Boolean,
+        default: false
+    }
 });
 
 module.exports = mongoose.model("Applicant", applicantSchema);

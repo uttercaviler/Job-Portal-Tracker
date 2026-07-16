@@ -12,10 +12,15 @@ const formatDateTimeLocal = (value = new Date()) => {
 }
 
 const getApplicantSortTime = (applicant) => {
-	const sortDate = applicant.latestRoundAt || applicant.dateOfApplication || applicant.createdAt
-	const parsedDate = new Date(sortDate)
+    const sortDate = 
+        applicant.latestRoundAt || 
+        applicant.lastActivity || 
+        applicant.dateOfApplication || 
+        applicant.createdAt;
 
-	return Number.isNaN(parsedDate.getTime()) ? Number.MAX_SAFE_INTEGER : parsedDate.getTime()
+    const parsedDate = new Date(sortDate)
+
+    return Number.isNaN(parsedDate.getTime()) ? Number.MAX_SAFE_INTEGER : parsedDate.getTime()
 }
 
 function ApplicantsPage() {

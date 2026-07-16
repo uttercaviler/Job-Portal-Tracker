@@ -96,8 +96,9 @@ function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId, on
 						<th>Email</th>
 						<th>Phone</th>
 						<th>Role</th>
-                        <th>Status</th>
+						<th>Status</th>
 						<th>Current Round</th>
+						<th>Last activity</th>
 						<th className="applicant-actions-cell">Actions</th>
 					</tr>
 				</thead>
@@ -117,6 +118,19 @@ function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId, on
 								{applicant.currentRound > 0
 									? applicant.currentRoundName || `Round ${applicant.currentRound}`
 									: 'Not in interview'}
+							</td>
+							<td>
+								{(() => {
+									const lastActiveTimestamp = applicant.latestRoundAt || applicant.lastActivity;
+
+									if (lastActiveTimestamp) {
+										const parsedDate = new Date(lastActiveTimestamp);
+										if (!isNaN(parsedDate.getTime())) {
+											return parsedDate.toLocaleString();
+										}
+									}
+									return 'No activity yet';
+								})()}
 							</td>
 							<td className="applicant-actions-cell">
 								{canCreateRound(applicant) ? (
