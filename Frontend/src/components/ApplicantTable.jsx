@@ -33,7 +33,11 @@ const getEffectiveApplicantStatus = (applicant) => {
 	}
 
 	if (latestRoundStatus === 'scheduled') {
-		return 'inprogress'
+		const scheduledTime = applicant.latestRoundAt ? new Date(applicant.latestRoundAt) : null;
+		if (scheduledTime && scheduledTime > new Date()) {
+			return 'to be scheduled'; // Keeps it yellow/pending until the clock hits 12:15!
+		}
+		return 'inprogress';
 	}
 
 	if (latestRoundStatus === 'passed') {
@@ -86,6 +90,7 @@ const canCreateRound = (applicant) => {
 }
 
 function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId, onCreateRound }) {
+	console.log('Rendering ApplicantTable with applicants:', applicants)
 	return (
 		<section>
 			<h2>Applicants</h2>
@@ -121,7 +126,7 @@ function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId, on
 							</td>
 							<td>
 								{(() => {
-									const lastActiveTimestamp = applicant.latestRoundAt || applicant.lastActivity;
+									const lastActiveTimestamp = applicant.latestRoundScheduledAt || applicant.latestRoundAt;
 
 									if (lastActiveTimestamp) {
 										const parsedDate = new Date(lastActiveTimestamp);

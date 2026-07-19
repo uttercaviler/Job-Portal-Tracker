@@ -25,11 +25,23 @@ const getApplicantStatusFromLatestRound = (round, role) => {
     }
     if (normalizedStatus === 'hold') return 'Hold';
     if (normalizedStatus === 'rejected') return 'Rejected';
-    if (normalizedStatus === 'scheduled') return 'Inprogress';
+    
+   if (normalizedStatus === 'scheduled') {
+        const scheduledTime = round.scheduledAt ? new Date(round.scheduledAt) : null;
+        const nowMs = Date.now();
+
+        if (scheduledTime && !isNaN(scheduledTime.getTime())) {
+            const scheduledMs = scheduledTime.getTime();
+            
+            if (scheduledMs > nowMs) {
+                return 'To Be Scheduled';
+            }
+        }
+        return 'Inprogress';
+    }
 
     return 'New';
 };
-
 // Create Applicant
 exports.createApplicant = async (req, res) => {
     try {

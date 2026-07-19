@@ -168,8 +168,8 @@ function RolesPage() {
 							<label>
 								<span className="required-label">Opening</span>
 								<select value={formValues.hasOpening} onChange={handleFieldChange('hasOpening')} required>
-									<option value="true">True - Opening available</option>
-									<option value="false">False - No opening</option>
+									<option value="true">Yes - Opening available</option>
+									<option value="false">No - No opening</option>
 								</select>
 							</label>
 

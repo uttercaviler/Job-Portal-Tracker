@@ -23,8 +23,8 @@ function RoleTable({ roles, onToggleOpening, onDeleteRole, updatingRoleId, delet
 									onChange={(event) => onToggleOpening(role, event.target.value === 'true')}
 									disabled={updatingRoleId === role._id}
 								>
-									<option value="true">True</option>
-									<option value="false">False</option>
+									<option value="true">Yes</option>
+									<option value="false">No</option>
 								</select>
 							</td>
 							<td className="applicant-actions-cell">

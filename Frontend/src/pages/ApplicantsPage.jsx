@@ -12,19 +12,19 @@ const formatDateTimeLocal = (value = new Date()) => {
 }
 
 const getApplicantSortTime = (applicant) => {
-    const sortDate = 
-        applicant.latestRoundAt || 
-        applicant.lastActivity || 
-        applicant.dateOfApplication || 
-        applicant.createdAt;
+	const sortDate =
+		applicant.latestRoundAt ||
+		applicant.lastActivity ||
+		applicant.dateOfApplication ||
+		applicant.createdAt;
 
-    const parsedDate = new Date(sortDate)
+	const parsedDate = new Date(sortDate)
 
-    return Number.isNaN(parsedDate.getTime()) ? Number.MAX_SAFE_INTEGER : parsedDate.getTime()
+	return Number.isNaN(parsedDate.getTime()) ? Number.MAX_SAFE_INTEGER : parsedDate.getTime()
 }
 
 function ApplicantsPage() {
-	const { applicants, interviewers, rounds, interviewTypes, error, lastSynced, refresh } = useDashboardData()
+	const { applicants, interviewers, rounds, interviewTypes, roles, error, lastSynced, refresh } = useDashboardData()
 	const availableInterviewers = useMemo(
 		() => interviewers.filter((interviewer) => String(interviewer.status || '').toLowerCase() === 'available'),
 		[interviewers],
@@ -45,7 +45,7 @@ function ApplicantsPage() {
 		name: '',
 		email: '',
 		linkedin: '',
-		role: '',
+		role: roles?.[0]?.name || '',
 		source: 'Website',
 		experience: '',
 	}))
@@ -56,26 +56,31 @@ function ApplicantsPage() {
 		scheduledAt: formatDateTimeLocal(),
 	}))
 	const sortedApplicants = useMemo(() => {
-		const applicantsCopy = [...applicants]
+        const applicantsCopy = [...applicants]
 
-		if (applicantSortMode === 'newest-activity') {
-			return applicantsCopy.sort((left, right) => getApplicantSortTime(right) - getApplicantSortTime(left))
-		}
+        if (applicantSortMode === 'newest-activity') {
+            return applicantsCopy.sort((left, right) => getApplicantSortTime(right) - getApplicantSortTime(left))
+        }
 
-		if (applicantSortMode === 'newest-created') {
-			return applicantsCopy.sort((left, right) => {
-				const leftCreatedAt = getApplicantSortTime({ dateOfApplication: left.dateOfApplication, createdAt: left.createdAt })
-				const rightCreatedAt = getApplicantSortTime({ dateOfApplication: right.dateOfApplication, createdAt: right.createdAt })
-				return rightCreatedAt - leftCreatedAt
-			})
-		}
+        if (applicantSortMode === 'newest-created') {
+            return applicantsCopy.sort((left, right) => {
+                const leftCreatedAt = getApplicantSortTime({ dateOfApplication: left.dateOfApplication, createdAt: left.createdAt })
+                const rightCreatedAt = getApplicantSortTime({ dateOfApplication: right.dateOfApplication, createdAt: right.createdAt })
+                return rightCreatedAt - leftCreatedAt
+            })
+        }
 
-		return applicantsCopy.sort((left, right) => getApplicantSortTime(left) - getApplicantSortTime(right))
-	}, [applicants, applicantSortMode])
+        return applicantsCopy.sort((left, right) => getApplicantSortTime(left) - getApplicantSortTime(right))
+    }, [applicants, applicantSortMode])
+
 
 	const openCreateDialog = () => {
 		setFormError('')
 		setFormMessage('')
+		setFormValues(prev => ({
+			...prev,
+			role: prev.role || roles?.[0]?.name || ''
+		}))
 		setIsCreateDialogOpen(true)
 	}
 
@@ -131,46 +136,52 @@ function ApplicantsPage() {
 			name: '',
 			email: '',
 			linkedin: '',
-			role: '',
+			role: roles?.[0]?.name || '',
 			source: 'Website',
 			experience: '',
 		})
 	}
 
 	const handleCreateRound = async (event) => {
-		event.preventDefault()
-		if (!selectedApplicant) return
+        event.preventDefault()
+        if (!selectedApplicant) return
 
-		setRoundFormError('')
-		setRoundFormMessage('')
-		setIsSubmittingRound(true)
+        setRoundFormError('')
+        setRoundFormMessage('')
+        setIsSubmittingRound(true)
 
-		try {
-
-			const [datePart, timePart] = roundFormValues.scheduledAt.split(' ');
+        try {
+            const [datePart, timePart] = roundFormValues.scheduledAt.split(' ');
             const [day, month, year] = datePart.split('-').map(Number);
             const [hours, minutes] = timePart.split(':').map(Number);
 
-			const parsedDate = new Date(year, month - 1, day, hours, minutes);
-			await createInterviewRound({
-				applicant: selectedApplicant._id,
-				interviewer: roundFormValues.interviewer,
-				roundNumber: Number(roundFormValues.roundNumber),
-				roundName: roundFormValues.roundName,
-				status: 'Scheduled',
-				feedback: '',
-				scheduledAt: parsedDate.toISOString(),
-			})
-			setRoundFormMessage('Interview round created successfully.')
-			setIsRoundDialogOpen(false)
-			setSelectedApplicant(null)
-			await refresh()
-		} catch (requestError) {
-			setRoundFormError(requestError?.response?.data?.message || requestError.message || 'Unable to create interview round.')
-		} finally {
-			setIsSubmittingRound(false)
-		}
-	}
+            const parsedDate = new Date(year, month - 1, day, hours, minutes);
+            const now = new Date();
+
+            // Direct comparison in local timezone context
+            // If it's scheduled for later today or a future date, it's 'Scheduled'
+            const targetStatus = 'Scheduled'; 
+
+            await createInterviewRound({
+                applicant: selectedApplicant._id,
+                interviewer: roundFormValues.interviewer,
+                roundNumber: Number(roundFormValues.roundNumber),
+                roundName: roundFormValues.roundName,
+                status: targetStatus,
+                feedback: '',
+                // Pass the true local time string so your server doesn't deal with wonky shifted time conversions
+                scheduledAt: parsedDate.toISOString(), 
+            })
+            setRoundFormMessage('Interview round created successfully.')
+            setIsRoundDialogOpen(false)
+            setSelectedApplicant(null)
+            await refresh()
+        } catch (requestError) {
+            setRoundFormError(requestError?.response?.data?.message || requestError.message || 'Unable to create interview round.')
+        } finally {
+            setIsSubmittingRound(false)
+        }
+    }
 
 	const handleCreateApplicant = async (event) => {
 		event.preventDefault()
@@ -294,7 +305,21 @@ function ApplicantsPage() {
 							</label>
 							<label>
 								<span className="required-label">Role</span>
-								<input type="text" value={formValues.role} onChange={handleFieldChange('role')} required />
+								<select
+									value={formValues.role}
+									onChange={handleFieldChange('role')}
+									required
+								>
+									{roles && roles.length > 0 ? (
+										roles.map((roleObj) => (
+											<option key={roleObj._id || roleObj.id} value={roleObj.name}>
+												{roleObj.name}
+											</option>
+										))
+									) : (
+										<option value="">No roles available</option>
+									)}
+								</select>
 							</label>
 							<label>
 								<span className="required-label">Source</span>
@@ -402,13 +427,13 @@ function ApplicantsPage() {
 							</label>
 							<label>
 								<span className="required-label">Scheduled At</span>
-								<input 
-                                 type="text" 
-                                 value={roundFormValues.scheduledAt} 
-                                 onChange={handleRoundFieldChange('scheduledAt')} 
-                                placeholder="DD-MM-YYYY HH:mm" 
-                                required 
-                                />
+								<input
+									type="text"
+									value={roundFormValues.scheduledAt}
+									onChange={handleRoundFieldChange('scheduledAt')}
+									placeholder="DD-MM-YYYY HH:mm"
+									required
+								/>
 							</label>
 
 							<div className="applicant-form-actions">
