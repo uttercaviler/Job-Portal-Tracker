@@ -24,7 +24,7 @@ const formatStatus = (status) => {
 	return 'New'
 }
 
-const getEffectiveApplicantStatus = (applicant) => {
+export const getEffectiveApplicantStatus = (applicant) => {
 	const normalizedStatus = String(applicant.status || '').toLowerCase()
 	const latestRoundStatus = String(applicant.latestRoundStatus || '').toLowerCase()
 
@@ -89,11 +89,11 @@ const canCreateRound = (applicant) => {
 	)
 }
 
-function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId, onCreateRound }) {
+function ApplicantTable({ applicants, onDeleteApplicant, deletingApplicantId, onCreateRound, title = "Applicants" }) {
 	console.log('Rendering ApplicantTable with applicants:', applicants)
 	return (
 		<section>
-			<h2>Applicants</h2>
+			<h2>{title}</h2>
 			<table>
 				<thead>
 					<tr>

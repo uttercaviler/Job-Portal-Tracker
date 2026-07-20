@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import ApplicantTable from '../components/ApplicantTable'
+import ApplicantTable, { getEffectiveApplicantStatus } from '../components/ApplicantTable'
 import DashboardLayout from '../components/DashboardLayout'
 import FormErrorPopup from '../components/FormErrorPopup'
 import { useDashboardData } from '../hooks/useDashboardData'
@@ -29,6 +29,7 @@ function ApplicantsPage() {
 		() => interviewers.filter((interviewer) => String(interviewer.status || '').toLowerCase() === 'available'),
 		[interviewers],
 	)
+	const [viewMode, setViewMode] = useState('active') // 'active' or 'archived'
 	const [applicantSortMode, setApplicantSortMode] = useState('oldest-activity')
 	const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
 	const [isRoundDialogOpen, setIsRoundDialogOpen] = useState(false)
@@ -55,8 +56,27 @@ function ApplicantsPage() {
 		roundName: 'Round 1',
 		scheduledAt: formatDateTimeLocal(),
 	}))
+
+	const activeApplicants = useMemo(() => {
+		return applicants.filter(app => {
+			const status = getEffectiveApplicantStatus(app).toLowerCase()
+			return status !== 'offered' && status !== 'rejected'
+		})
+	}, [applicants])
+
+	const archivedApplicants = useMemo(() => {
+		return applicants.filter(app => {
+			const status = getEffectiveApplicantStatus(app).toLowerCase()
+			return status === 'offered' || status === 'rejected'
+		})
+	}, [applicants])
+
+	const filteredApplicants = useMemo(() => {
+		return viewMode === 'archived' ? archivedApplicants : activeApplicants
+	}, [viewMode, activeApplicants, archivedApplicants])
+
 	const sortedApplicants = useMemo(() => {
-        const applicantsCopy = [...applicants]
+        const applicantsCopy = [...filteredApplicants]
 
         if (applicantSortMode === 'newest-activity') {
             return applicantsCopy.sort((left, right) => getApplicantSortTime(right) - getApplicantSortTime(left))
@@ -71,7 +91,7 @@ function ApplicantsPage() {
         }
 
         return applicantsCopy.sort((left, right) => getApplicantSortTime(left) - getApplicantSortTime(right))
-    }, [applicants, applicantSortMode])
+    }, [filteredApplicants, applicantSortMode])
 
 
 	const openCreateDialog = () => {
@@ -237,18 +257,36 @@ function ApplicantsPage() {
 		>
 			<section className="applicants-toolbar">
 				<div>
-					<h2>Applicants</h2>
-					<p>Create new applicants or remove existing ones from this view.</p>
+					<h2>{viewMode === 'archived' ? 'Archived Applicants' : 'Applicants'}</h2>
+					<p>{viewMode === 'archived' ? 'View details of offered and rejected applicants.' : 'Create new applicants or remove existing ones from this view.'}</p>
 				</div>
-				<button type="button" className="hero-button applicants-create-button" onClick={openCreateDialog}>
-					Create Applicant
-				</button>
+				{viewMode === 'active' && (
+					<button type="button" className="hero-button applicants-create-button" onClick={openCreateDialog}>
+						Create Applicant
+					</button>
+				)}
 			</section>
 
 			{formMessage ? <p className="results-message results-message--success">{formMessage}</p> : null}
 			{formError && !isCreateDialogOpen ? <p className="results-message results-message--error">{formError}</p> : null}
 
-			<div className="applicants-filter-bar">
+			<div className="applicants-filter-bar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(0, 0, 0, 0.05)', paddingBottom: '8px' }}>
+				<div className="applicants-tabs" style={{ display: 'flex', gap: '8px' }}>
+					<button 
+						type="button" 
+						className={`tab-button ${viewMode === 'active' ? 'active' : ''}`}
+						onClick={() => setViewMode('active')}
+					>
+						Active ({activeApplicants.length})
+					</button>
+					<button 
+						type="button" 
+						className={`tab-button ${viewMode === 'archived' ? 'active' : ''}`}
+						onClick={() => setViewMode('archived')}
+					>
+						Archived ({archivedApplicants.length})
+					</button>
+				</div>
 				<label>
 					<span>Sort applicants</span>
 					<select value={applicantSortMode} onChange={(event) => setApplicantSortMode(event.target.value)}>
@@ -264,6 +302,7 @@ function ApplicantsPage() {
 				onDeleteApplicant={handleDeleteApplicant}
 				deletingApplicantId={deletingApplicantId}
 				onCreateRound={openCreateRoundDialog}
+				title={viewMode === 'archived' ? 'Archived Applicants' : 'Applicants'}
 			/>
 
 			{isCreateDialogOpen ? (
