@@ -33,7 +33,7 @@ export const getEffectiveApplicantStatus = (applicant) => {
 	}
 
 	if (latestRoundStatus === 'scheduled') {
-		const scheduledTime = applicant.latestRoundAt ? new Date(applicant.latestRoundAt) : null;
+		const scheduledTime = applicant.latestRoundScheduledAt ? new Date(applicant.latestRoundScheduledAt) : (applicant.latestRoundAt ? new Date(applicant.latestRoundAt) : null);
 		if (scheduledTime && scheduledTime > new Date()) {
 			return 'to be scheduled'; // Keeps it yellow/pending until the clock hits 12:15!
 		}

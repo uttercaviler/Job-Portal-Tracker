@@ -199,7 +199,7 @@ function ResultsTable({ rounds, refresh }) {
 											<span>{round.interviewer?.role || round.interviewer?.email || 'Interviewer'}</span>
 										</div>
 									</td>
-									<td>{formatDateTime(round.updatedAt || round.createdAt || round.scheduledAt)}</td>
+									<td>{formatDateTime(String(round.status || '').toLowerCase() === 'scheduled' ? (round.scheduledAt || round.updatedAt || round.createdAt) : (round.updatedAt || round.createdAt || round.scheduledAt))}</td>
 									<td>
 										<span className={getRoundStatusClass(draft.status || round.status)}>
 											{formatRoundStatus(draft.status || round.status)}

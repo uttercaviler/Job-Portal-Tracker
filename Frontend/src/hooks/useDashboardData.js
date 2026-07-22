@@ -9,12 +9,18 @@ import {
 	getRoles,
 } from '../services/api'
 
-const getEffectiveApplicantStatus = ({ status, latestRoundStatus, currentRound }) => {
+const getEffectiveApplicantStatus = ({ status, latestRoundStatus, currentRound, latestRoundScheduledAt }) => {
 	const normalizedStatus = String(status || '').toLowerCase()
 	const normalizedRoundStatus = String(latestRoundStatus || '').toLowerCase()
 
 	if (normalizedStatus === 'hold') return 'hold'
-	if (normalizedRoundStatus === 'scheduled') return 'inprogress'
+	if (normalizedRoundStatus === 'scheduled') {
+		const scheduledTime = latestRoundScheduledAt ? new Date(latestRoundScheduledAt) : null
+		if (scheduledTime && scheduledTime > new Date()) {
+			return 'to be scheduled'
+		}
+		return 'inprogress'
+	}
 	if (normalizedRoundStatus === 'passed') return 'to be scheduled'
 	if (normalizedRoundStatus === 'offered' || normalizedRoundStatus === 'completed') {
 		return currentRound >= 3 ? 'offered' : 'to be scheduled'
@@ -59,10 +65,12 @@ export function useDashboardData() {
 						const currentRound = progressResponse.data.currentRound ?? 0
 						const latestRoundStatus = progressResponse.data.latestRound?.status || ''
 						const syncedStatus = progressResponse.data.applicant?.status || applicant.status || ''
+						const latestRoundScheduledAt = progressResponse.data.latestRound?.scheduledAt || ''
 						const effectiveStatus = getEffectiveApplicantStatus({
 							status: syncedStatus,
 							latestRoundStatus,
 							currentRound,
+							latestRoundScheduledAt,
 						})
 
 						return {
@@ -72,7 +80,7 @@ export function useDashboardData() {
 							currentRoundName: progressResponse.data.progressSummary || '',
 							latestRoundStatus,
 							effectiveStatus,
-							latestRoundScheduledAt: progressResponse.data.latestRound?.scheduledAt || '',
+							latestRoundScheduledAt,
 							latestRoundAt:
 								progressResponse.data.latestRound?.updatedAt ||
 								progressResponse.data.latestRound?.createdAt ||
@@ -89,6 +97,7 @@ export function useDashboardData() {
 								status: applicant.status,
 								latestRoundStatus: '',
 								currentRound: 0,
+								latestRoundScheduledAt: '',
 							}),
 							latestRoundScheduledAt: '',
 							latestRoundAt: '',
