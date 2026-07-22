@@ -60,79 +60,78 @@ const getApplicantStatusFromRound = (round) => {
 };
 
 // set the status of the applicant and interviewer when a round is scheduled
-// set the status of the applicant and interviewer when a round is scheduled
 const setScheduledParticipantStatuses = async (round) => {
-    const scheduledTime = round.scheduledAt ? new Date(round.scheduledAt) : null;
-    const nowMs = Date.now();
+	const scheduledTime = round.scheduledAt ? new Date(round.scheduledAt) : null;
+	const nowMs = Date.now();
 
-    let targetApplicantStatus = 'Inprogress';
-    if (scheduledTime && !isNaN(scheduledTime.getTime())) {
-        if (scheduledTime.getTime() > nowMs) {
-            targetApplicantStatus = 'To Be Scheduled';
-        }
-    }
+	let targetApplicantStatus = 'Inprogress';
+	if (scheduledTime && !isNaN(scheduledTime.getTime())) {
+		if (scheduledTime.getTime() > nowMs) {
+			targetApplicantStatus = 'To Be Scheduled';
+		}
+	}
 
-    await Promise.all([
-        Applicant.findByIdAndUpdate(round.applicant, { status: targetApplicantStatus }),
-        Interviewer.findByIdAndUpdate(round.interviewer, { status: 'Assigned' }),
-    ]);
+	await Promise.all([
+		Applicant.findByIdAndUpdate(round.applicant, { status: targetApplicantStatus }),
+		Interviewer.findByIdAndUpdate(round.interviewer, { status: 'Assigned' }),
+	]);
 };
 
 // sync the status of the applicant and interviewer based on the round status
 const syncRoundParticipantStatuses = async (round) => {
-    const normalizedStatus = String(round.status || '').toLowerCase();
+	const normalizedStatus = String(round.status || '').toLowerCase();
 
-    if (normalizedStatus === 'scheduled') {
-        const scheduledTime = round.scheduledAt ? new Date(round.scheduledAt) : null;
-        const nowMs = Date.now();
-        
-        if (scheduledTime && !isNaN(scheduledTime.getTime()) && scheduledTime.getTime() > nowMs) {
-            await Promise.all([
-                Applicant.findByIdAndUpdate(round.applicant, { status: 'To Be Scheduled' }),
-                Interviewer.findByIdAndUpdate(round.interviewer, { status: 'Assigned' }),
-            ]);
-            return;
-        }
+	if (normalizedStatus === 'scheduled') {
+		const scheduledTime = round.scheduledAt ? new Date(round.scheduledAt) : null;
+		const nowMs = Date.now();
 
-        await setScheduledParticipantStatuses(round);
-        return;
-    }
+		if (scheduledTime && !isNaN(scheduledTime.getTime()) && scheduledTime.getTime() > nowMs) {
+			await Promise.all([
+				Applicant.findByIdAndUpdate(round.applicant, { status: 'To Be Scheduled' }),
+				Interviewer.findByIdAndUpdate(round.interviewer, { status: 'Assigned' }),
+			]);
+			return;
+		}
 
-    await Applicant.findByIdAndUpdate(round.applicant, {
-        status: getApplicantStatusFromRound(round),
-    });
+		await setScheduledParticipantStatuses(round);
+		return;
+	}
 
-    await Interviewer.findByIdAndUpdate(round.interviewer, { status: 'Available' });
+	await Applicant.findByIdAndUpdate(round.applicant, {
+		status: getApplicantStatusFromRound(round),
+	});
+
+	await Interviewer.findByIdAndUpdate(round.interviewer, { status: 'Available' });
 };
 
 //sync the status of the applicant and interviewer for all scheduled rounds
 const syncScheduledRounds = async (rounds) => {
-    const nowMs = Date.now();
+	const nowMs = Date.now();
 
-    const updatePromises = rounds.map(async (round) => {
-        if (round.status !== 'Scheduled') return;
+	const updatePromises = rounds.map(async (round) => {
+		if (round.status !== 'Scheduled') return;
 
-        const scheduledTime = round.scheduledAt ? new Date(round.scheduledAt) : null;
-        
-        if (scheduledTime && !isNaN(scheduledTime.getTime())) {
-            const scheduledMs = scheduledTime.getTime();
+		const scheduledTime = round.scheduledAt ? new Date(round.scheduledAt) : null;
 
-            // Simple, foolproof timestamp validation
-            if (scheduledMs > nowMs) {
-                await Promise.all([
-                    Applicant.findByIdAndUpdate(round.applicant, { status: 'To Be Scheduled' }),
-                    Interviewer.findByIdAndUpdate(round.interviewer, { status: 'Assigned' }),
-                ]);
-            } else {
-                await Promise.all([
-                    Applicant.findByIdAndUpdate(round.applicant, { status: 'Inprogress' }),
-                    Interviewer.findByIdAndUpdate(round.interviewer, { status: 'Assigned' }),
-                ]);
-            }
-        }
-    });
+		if (scheduledTime && !isNaN(scheduledTime.getTime())) {
+			const scheduledMs = scheduledTime.getTime();
 
-    await Promise.all(updatePromises);
+			// Simple, foolproof timestamp validation
+			if (scheduledMs > nowMs) {
+				await Promise.all([
+					Applicant.findByIdAndUpdate(round.applicant, { status: 'To Be Scheduled' }),
+					Interviewer.findByIdAndUpdate(round.interviewer, { status: 'Assigned' }),
+				]);
+			} else {
+				await Promise.all([
+					Applicant.findByIdAndUpdate(round.applicant, { status: 'Inprogress' }),
+					Interviewer.findByIdAndUpdate(round.interviewer, { status: 'Assigned' }),
+				]);
+			}
+		}
+	});
+
+	await Promise.all(updatePromises);
 };
 
 // Create a new interview round

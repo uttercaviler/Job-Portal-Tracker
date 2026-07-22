@@ -6,6 +6,9 @@ const quickLinks = [
 	{ to: '/applicants', title: 'Applicants', description: 'Open the Applicant table' },
 	{ to: '/interviewers', title: 'Interviewers', description: 'Open the Interviewer table' },
 	{ to: '/interview-rounds', title: 'Interview Rounds', description: 'Open the Rounds table' },
+	{ to: '/results', title: 'Results', description: 'Open the Results table' },
+	{ to: '/roles', title: 'Roles', description: 'Open the Roles table' },
+	{ to: '/interview-types', title: 'Interview Types', description: 'Open the Interview Types table' }
 ]
 
 function Dashboard() {

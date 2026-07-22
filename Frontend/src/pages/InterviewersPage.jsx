@@ -11,6 +11,7 @@ function InterviewersPage() {
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [formError, setFormError] = useState('')
 	const [formMessage, setFormMessage] = useState('')
+	const [filterDate, setFilterDate] = useState('')
 	const [formValues, setFormValues] = useState({
 		name: '',
 		email: '',
@@ -89,7 +90,19 @@ function InterviewersPage() {
 			{formMessage ? <p className="results-message results-message--success">{formMessage}</p> : null}
 			{formError && !isCreateDialogOpen ? <p className="results-message results-message--error">{formError}</p> : null}
 
-			<InterviewerTable interviewers={interviewers} />
+			<div className="applicants-filter-bar" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginBottom: '16px' }}>
+				<label style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: '14px', fontWeight: 'bold' }}>
+					<span>Check Availability: </span>
+					<input 
+						type="date" 
+						value={filterDate} 
+						onChange={(e) => setFilterDate(e.target.value)} 
+						style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #ccc' }}
+					/>
+				</label>
+			</div>
+
+			<InterviewerTable interviewers={interviewers} filterDate={filterDate} rounds={rounds} />
 
 			{isCreateDialogOpen ? (
 				<div className="modal-backdrop" role="presentation" onClick={closeCreateDialog}>
